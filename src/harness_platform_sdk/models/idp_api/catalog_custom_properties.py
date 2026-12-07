@@ -20,8 +20,8 @@ class CatalogCustomPropertyResponse(HarnessModel):
 
     identifier: str
     account_identifier: str = Field(default=None, alias="accountIdentifier")
-    org_identifier: str = Field(default=None, alias="orgIdentifier")
-    project_identifier: str = Field(default=None, alias="projectIdentifier")
+    org_identifier: str | None = Field(default=None, alias="orgIdentifier")
+    project_identifier: str | None = Field(default=None, alias="projectIdentifier")
     #####
     # Additional Response properties
     #####
@@ -39,8 +39,8 @@ class CatalogCustomPropertyResponseByEntity(HarnessModel):
 
     identifier: str
     account_identifier: str = Field(default=None, alias="accountIdentifier")
-    org_identifier: str = Field(default=None, alias="orgIdentifier")
-    project_identifier: str = Field(default=None, alias="projectIdentifier")
+    org_identifier: str | None = Field(default=None, alias="orgIdentifier")
+    project_identifier: str | None = Field(default=None, alias="projectIdentifier")
     #####
     # Additional Response properties
     #####

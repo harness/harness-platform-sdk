@@ -1,6 +1,6 @@
-"""Catalogcustompropertiess API client for Harness SDK.
+"""Catalog Custom Properties API client for Harness SDK.
 
-Provides CRUD operations for catalog_custom_properties resources.
+Provides CRUD operations for catalog custom property resources.
 """
 
 from __future__ import annotations
@@ -72,26 +72,22 @@ class CatalogCustomPropertyApi:
         return getattr(self, "_default_params", None)
 
     @default_params.setter
-    def default_params(self, resolved: Scope) -> dict:
-        """Resolve Scope Variables and Set Default Params.
+    def default_params(self, resolved: Scope) -> None:
+        """Resolve scope into query string parameters and cache them.
 
         Args:
             resolved: Scope containing account/org/project context.
-            scope: Call-time scope (takes precedence).
-
-        Returns:
-            Dictionary of Parsed Querystrings from the scope
 
         Raises:
             ScopeNotSetError: If required fields are missing.
         """
-        scope_url = ["accountIdentifier={account_id}"]
+        path_template = ["accountIdentifier={account_id}"]
         if resolved.org is not None:
-            scope_url.append("orgIdentifier={org}")
+            path_template.append("orgIdentifier={org}")
         if resolved.project is not None:
-            scope_url.append("projectIdentifier={project}")
+            path_template.append("projectIdentifier={project}")
         self._default_params = self._client._build_url(
-            "&".join(scope_url),
+            "&".join(path_template),
             resolved,
             is_params=True,
         )
@@ -102,33 +98,35 @@ class CatalogCustomPropertyApi:
         return getattr(self, "_resolved_scope", None)
 
     @resolved_scope.setter
-    def resolved_scope(self, scope: Scope) -> str:
-        """Resolve Scope Variables and Set Default Params.
+    def resolved_scope(self, scope: Scope) -> None:
+        """Resolve and cache the scope, then derive default query parameters and IDP hierarchy.
 
         Args:
-            scope: Call-time scope (takes precedence).
-
-        Returns:
-            Resolved Scope with all required fields.
+            scope: Call-time scope (takes precedence over client defaults).
 
         Raises:
             ScopeNotSetError: If required fields are missing.
         """
         self._resolved_scope = self._client._resolve_scope(scope)
-        # Call out to configure the default params
+        # Automatically configure query parameters from resolved scope
         self.default_params = self._resolved_scope
+        # Resolve the IDP scope hierarchy (account:org:project)
         self.idp_scope = self._client._resolve_idp_hierarchy(self.resolved_scope)
 
     def generate_entity_ref(self, identifier: str, kind: str, **kwargs):
-        """Process payload to create Entity Reference ID."""
+        """Generate a fully qualified entity reference in format 'kind:scope/identifier'."""
         return "/".join([":".join([kind, self.idp_scope]), identifier])
 
     def _wrapped_body(
         self, body: CatalogCustomPropertyCreateRequest, is_yaml: bool | None = False
     ) -> dict:
-        """Resolve and wrap the body payload to additionally inject scope details into the payload."""
+        """Prepare request body with scope identifiers and optional YAML serialization.
+
+        Converts pydantic model to dict, fills in scope identifiers if missing.
+        """
         body = body.model_dump(exclude_none=True)
 
+        # Fill in scope identifiers if not provided in request
         if "accountIdentifier" not in body or body["accountIdentifier"] is None:
             body["accountIdentifier"] = self.resolved_scope.account_id
         if "orgIdentifier" not in body or body["orgIdentifier"] is None:
@@ -138,6 +136,7 @@ class CatalogCustomPropertyApi:
 
         response = {self.wrap_key: body}
 
+        # Since wrap_key is None and should_wrap is False, return unwrapped body
         if not self.should_wrap or self.wrap_key is None:
             return body
 
@@ -147,44 +146,24 @@ class CatalogCustomPropertyApi:
         return response
 
     def _unwrapped_response(self, unwrapped_response: dict) -> CatalogCustomPropertyResponse:
-        """Resolve and wrap the body payload to additionally inject scope details into the payload."""
-        # 2026-04-20
-        # NOTE: This is a workaround because the payload doesn't return a completely standardized
-        # response. Therefore, we need to construct one.
+        """Convert API response to CatalogCustomPropertyResponse model."""
+        # TODO: API response normalization may be needed if format changes in future
         response_obj = unwrapped_response
-        # if "yaml" in unwrapped_response:
-        #     raw_response_yaml = yaml.safe_load(unwrapped_response["yaml"])
-        #     if "service" in raw_response_yaml:
-        #         if "serviceDefinition" in raw_response_yaml["service"]:
-        #             service_definition = raw_response_yaml["service"]["serviceDefinition"]
-        #             response_obj["type"] = service_definition["type"]
-        #             if "spec" in service_definition:
-        #                 spec_definition = service_definition["spec"]
-        #                 if "manifests" in spec_definition:
-        #                     if not spec_definition["manifests"]:
-        #                         response_obj["manifests"] = []
-        #                     else:
-        #                         response_obj["manifests"] = spec_definition["manifests"]
-        #                 if "artifacts" in spec_definition:
-        #                     if not spec_definition["artifacts"]:
-        #                         response_obj["artifacts"] = []
-        #                     else:
-        #                         response_obj["artifacts"] = spec_definition["artifacts"]
-        #     del response_obj["yaml"]
         return CatalogCustomPropertyResponse(**response_obj)
 
     def _unwrapped_aggregated_response(
         self, unwrapped_response: dict
-    ) -> CatalogCustomPropertyResponse:
-        """Resolve and wrap the body payload to additionally inject scope details into the payload."""
-        # 2026-07-07
-        # NOTE: This is a workaround because the payload doesn't return a completely standardized
-        # response. Therefore, we need to construct one.
+    ) -> list[CatalogCustomPropertyResponse]:
+        """Transform aggregated API response with entity_refs into individual property responses.
+
+        Extracts kind and identifier from entity_ref and creates separate response objects.
+        """
         response_obj = unwrapped_response
         outputs = []
         if "entity_refs" in response_obj:
             for entity_ref in response_obj["entity_refs"]:
                 output_obj = response_obj.copy()
+                # entity_ref format is "kind:scope/identifier" — extract components
                 output_obj["kind"] = entity_ref["entity_ref"].split(":")[0]
                 output_obj["identifier"] = entity_ref["entity_ref"].split("/")[1]
                 output_obj["value"] = entity_ref["value"]
@@ -276,16 +255,15 @@ class CatalogCustomPropertyApi:
         dry_run: bool | None = False,
         scope: Scope | None = None,
     ) -> CatalogCustomPropertyResponse:
-        """Create a new catalog_custom_properties.
+        """Create a new catalog custom property for an entity.
 
         Args:
-            dry_run: Parameter.
-            body: CatalogCustomPropertyCreateRequest request with required fields.
+            body: CatalogCustomPropertyCreateRequest with required fields.
+            dry_run: If True, perform a dry run without persisting changes.
             scope: Scope containing resource scope. If None, uses client default scope.
-            scope: Scope containing org. If None, uses client default scope.
 
         Returns:
-            CatalogCustomPropertyResponse: The created catalog_custom_properties.
+            CatalogCustomPropertyResponse: The created property (returns input body).
 
         Raises:
             ScopeNotSetError: If scope cannot be resolved.
@@ -359,12 +337,11 @@ class CatalogCustomPropertyApi:
         dry_run: bool | None = False,
         scope: Scope | None = None,
     ) -> dict | None:
-        """Delete a catalog_custom_properties.
+        """Delete a catalog custom property from an entity.
 
         Args:
-            body: Parameter.
-            dry_run: Parameter.
-            identifier: catalog_custom_properties identifier.
+            body: CatalogCustomPropertyCreateRequest with entity/property identifiers.
+            dry_run: If True, perform a dry run without persisting changes.
             scope: Scope containing resource scope. If None, uses client default scope.
 
         Returns:

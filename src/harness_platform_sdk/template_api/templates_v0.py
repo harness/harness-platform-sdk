@@ -71,27 +71,22 @@ class TemplatesV0Api:
         return getattr(self, "_default_params", None)
 
     @default_params.setter
-    def default_params(self, resolved: Scope) -> dict:
-        """Resolve Scope Variables and Set Default Params.
+    def default_params(self, resolved: Scope) -> None:
+        """Resolve scope into query string parameters and cache them.
 
         Args:
             resolved: Scope containing account/org/project context.
-            scope: Call-time scope (takes precedence).
-
-        Returns:
-            Dictionary of Parsed Querystrings from the scope
 
         Raises:
             ScopeNotSetError: If required fields are missing.
         """
-        param_path = ["accountIdentifier={account_id}"]
+        path_template = ["accountIdentifier={account_id}"]
         if resolved.org is not None:
-            param_path.append("orgIdentifier={org}")
+            path_template.append("orgIdentifier={org}")
         if resolved.project is not None:
-            param_path.append("projectIdentifier={project}")
-
+            path_template.append("projectIdentifier={project}")
         self._default_params = self._client._build_url(
-            "&".join(param_path),
+            "&".join(path_template),
             resolved,
             is_params=True,
         )

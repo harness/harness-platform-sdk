@@ -60,27 +60,22 @@ class ResourceGroupsApi:
         return getattr(self, "_default_params", None)
 
     @default_params.setter
-    def default_params(self, resolved: Scope) -> dict:
-        """Resolve Scope Variables and Set Default Params.
+    def default_params(self, resolved: Scope) -> None:
+        """Resolve scope into query string parameters and cache them.
 
         Args:
             resolved: Scope containing account/org/project context.
-            scope: Call-time scope (takes precedence).
-
-        Returns:
-            Dictionary of Parsed Querystrings from the scope
 
         Raises:
             ScopeNotSetError: If required fields are missing.
         """
+        path_template = ["accountIdentifier={account_id}"]
+        if resolved.org is not None:
+            path_template.append("orgIdentifier={org}")
+        if resolved.project is not None:
+            path_template.append("projectIdentifier={project}")
         self._default_params = self._client._build_url(
-            "&".join(
-                [
-                    "accountIdentifier={account_id}",
-                    "orgIdentifier={org}",
-                    "projectIdentifier={project}",
-                ]
-            ),
+            "&".join(path_template),
             resolved,
             is_params=True,
         )
@@ -91,29 +86,31 @@ class ResourceGroupsApi:
         return getattr(self, "_resolved_scope", None)
 
     @resolved_scope.setter
-    def resolved_scope(self, scope: Scope) -> str:
-        """Resolve Scope Variables and Set Default Params.
+    def resolved_scope(self, scope: Scope) -> None:
+        """Resolve and cache the scope, then derive default query parameters.
 
         Args:
-            scope: Call-time scope (takes precedence).
-
-        Returns:
-            Resolved Scope with all required fields.
+            scope: Call-time scope (takes precedence over client defaults).
 
         Raises:
             ScopeNotSetError: If required fields are missing.
         """
         self._resolved_scope = self._client._resolve_scope(scope)
-        # Call out to configure the default params
+        # Automatically configure query parameters from resolved scope
         self.default_params = self._resolved_scope
 
     def _wrapped_body(self, body: ResourceGroupCreateRequest) -> dict:
-        """Resolve and wrap the body payload to additionally inject scope details into the payload."""
+        """Wrap request body and inject missing scope identifiers from resolved scope.
+
+        For requests with should_wrap=True, wraps the body under self.unwrap_key and fills in
+        any missing account/org/project identifiers from the current resolved scope.
+        """
         if not self.should_wrap:
             return body
 
         body = body.model_dump(exclude_none=True)
 
+        # Fill in scope identifiers if not provided in request
         if "accountIdentifier" not in body or body["accountIdentifier"] is None:
             body["accountIdentifier"] = self.resolved_scope.account_id
         if "orgIdentifier" not in body or body["orgIdentifier"] is None:
@@ -190,9 +187,8 @@ class ResourceGroupsApi:
         """Create a new resource_group.
 
         Args:
-            body: ResourceGroupCreateRequest request with required fields.
+            body: ResourceGroupCreateRequest with required fields.
             scope: Scope containing resource scope. If None, uses client default scope.
-            scope: Scope containing org. If None, uses client default scope.
 
         Returns:
             ResourceGroupResponse: The created resource_group.

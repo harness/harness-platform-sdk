@@ -1,6 +1,6 @@
 ARG REPOSITORY=pkg.harness.io/nqeiomekrdybyovezvtcgg/scoe_images/
 ARG IMAGE=hhi/python
-ARG BASE_TAG=3.14.7
+ARG BASE_TAG=3.14.10
 
 FROM ${REPOSITORY}${IMAGE}:${BASE_TAG}-dev AS builder
 ARG PACKAGE_WHL

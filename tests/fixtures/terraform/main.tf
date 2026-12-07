@@ -81,7 +81,26 @@ resource "harness_platform_pipeline" "default_list_pipeline" {
 
 # Pre-production environment for smoke tests (environments_v2.py)
 # Identifier must match: default_list_environment (referenced in run_smoke_tests.py)
-resource "harness_platform_environment" "default_list_environment" {
+resource "harness_platform_environment" "account_default_list_environment" {
+  depends_on = [
+    harness_time_sleep.tier_1
+  ]
+  identifier = "default_list_environment"
+  name       = "default_list_environment"
+  type       = "PreProduction"
+  tags       = local.common_tags_tuple
+}
+resource "harness_platform_environment" "org_default_list_environment" {
+  depends_on = [
+    harness_time_sleep.tier_1
+  ]
+  identifier = "default_list_environment"
+  name       = "default_list_environment"
+  org_id     = harness_platform_organization.core.id
+  type       = "PreProduction"
+  tags       = local.common_tags_tuple
+}
+resource "harness_platform_environment" "project_default_list_environment" {
   depends_on = [
     harness_time_sleep.tier_1
   ]

@@ -19,8 +19,8 @@ class RoleResponse(HarnessModel):
     identifier: str
     name: str
     account_identifier: str = Field(default=None, alias="accountIdentifier")
-    org_identifier: str = Field(default=None, alias="orgIdentifier")
-    project_identifier: str = Field(default=None, alias="projectIdentifier")
+    org_identifier: str | None = Field(default=None, alias="orgIdentifier")
+    project_identifier: str | None = Field(default=None, alias="projectIdentifier")
     allowed_scope_levels: list[str] = Field(..., alias="allowedScopeLevels")
     permissions: list[str] | None = None
     description: str | None = None
@@ -35,8 +35,8 @@ class RoleCreateRequest(HarnessModel):
     identifier: str
     name: str
     account_identifier: str = Field(default=None, alias="accountIdentifier")
-    org_identifier: str = Field(default=None, alias="orgIdentifier")
-    project_identifier: str = Field(default=None, alias="projectIdentifier")
+    org_identifier: str | None = Field(default=None, alias="orgIdentifier")
+    project_identifier: str | None = Field(default=None, alias="projectIdentifier")
     allowed_scope_levels: list[str] = Field(..., alias="allowedScopeLevels")
     description: str | None = None
     permissions: list[str] | None = None

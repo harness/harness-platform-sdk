@@ -27,8 +27,8 @@ class VariableCore(HarnessModel):
     identifier: str
     name: str
     account_identifier: str = Field(default=None, alias="accountIdentifier")
-    org_identifier: str = Field(default=None, alias="orgIdentifier")
-    project_identifier: str = Field(default=None, alias="projectIdentifier")
+    org_identifier: str | None = Field(default=None, alias="orgIdentifier")
+    project_identifier: str | None = Field(default=None, alias="projectIdentifier")
     description: str | None = None
     tags: dict[str, str] | None = {}
 

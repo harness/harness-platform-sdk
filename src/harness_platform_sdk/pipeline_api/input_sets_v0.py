@@ -31,6 +31,16 @@ class InputSetsV0Api:
         self._client = client
 
     @property
+    def pipeline_identifier(self):
+        """Get the Defined Pipeline Identifier for this resource."""
+        return getattr(self, "_pipeline_identifier", None)
+
+    @pipeline_identifier.setter
+    def pipeline_identifier(self, pipeline_id: str) -> str:
+        """Resolve Scope Variables and Set Default Params."""
+        self._pipeline_identifier = pipeline_id
+
+    @property
     def root_api_path(self) -> str:
         """Get the root API path for input set endpoints.
 
@@ -72,15 +82,11 @@ class InputSetsV0Api:
         return getattr(self, "_default_params", None)
 
     @default_params.setter
-    def default_params(self, resolved: Scope) -> dict:
-        """Resolve Scope Variables and Set Default Params.
+    def default_params(self, resolved: Scope) -> None:
+        """Resolve scope into query string parameters and cache them.
 
         Args:
             resolved: Scope containing account/org/project context.
-            scope: Call-time scope (takes precedence).
-
-        Returns:
-            Dictionary of Parsed Querystrings from the scope
 
         Raises:
             ScopeNotSetError: If required fields are missing.
@@ -116,7 +122,8 @@ class InputSetsV0Api:
         Raises:
             ScopeNotSetError: If required fields are missing.
         """
-        self._resolved_scope = self._client._resolve_scope(scope)
+        local_scope = self._client._resolve_scope(scope)
+        self._resolved_scope = local_scope.model_copy(update={"pipeline": self.pipeline_identifier})
         # Call out to configure the default params
         self.default_params = self._resolved_scope
 
@@ -196,10 +203,7 @@ class InputSetsV0Api:
         Raises:
             ScopeNotSetError: If scope cannot be resolved.
         """
-        if scope is None:
-            scope = Scope(
-                account_id=self._client._default_scope.account_id, pipeline=pipeline_identifier
-            )
+        self.pipeline_identifier = pipeline_identifier
         self.resolved_scope = scope
         kwargs.update(self.default_params)
 
@@ -234,10 +238,7 @@ class InputSetsV0Api:
             ScopeNotSetError: If scope cannot be resolved.
             ApiError: For non-2xx responses.
         """
-        if scope is None:
-            scope = Scope(
-                account_id=self._client._default_scope.account_id, pipeline=pipeline_identifier
-            )
+        self.pipeline_identifier = pipeline_identifier
         self.resolved_scope = scope
         url = self._client._build_url(
             "{root_api_path}/{identifier}",
@@ -273,11 +274,8 @@ class InputSetsV0Api:
             ScopeNotSetError: If scope cannot be resolved.
             ApiError: For non-2xx responses.
         """
-        if scope is None:
-            scope = Scope(
-                account_id=self._client._default_scope.account_id, pipeline=body.pipeline_identifier
-            )
-
+        self.pipeline_identifier = body.pipeline_identifier
+        self.resolved_scope = scope
         self.resolved_scope = scope
         url = self._client._build_url(
             "{root_api_path}",
@@ -319,11 +317,7 @@ class InputSetsV0Api:
             ScopeNotSetError: If scope cannot be resolved.
             ApiError: For non-2xx responses.
         """
-        if scope is None:
-            scope = Scope(
-                account_id=self._client._default_scope.account_id, pipeline=body.pipeline_identifier
-            )
-
+        self.pipeline_identifier = body.pipeline_identifier
         self.resolved_scope = scope
         url = self._client._build_url(
             "{root_api_path}/{identifier}",
@@ -363,10 +357,7 @@ class InputSetsV0Api:
             ScopeNotSetError: If scope cannot be resolved.
             ApiError: For non-2xx responses.
         """
-        if scope is None:
-            scope = Scope(
-                account_id=self._client._default_scope.account_id, pipeline=pipeline_identifier
-            )
+        self.pipeline_identifier = pipeline_identifier
         self.resolved_scope = scope
         url = self._client._build_url(
             "{root_api_path}/{identifier}",

@@ -18,42 +18,52 @@ SUITE_NAME = "{{ CLASS_NAME_PREFIX | title }}s{{ (CLASS_VERSION|upper) if CLASS_
 SUITE_TEST_ID = "SDK_Test_{{ CLASS_NAME_PREFIX | title }}"
 SUITE_TEST_NAME = SUITE_TEST_ID.replace("_", " ").capitalize()
 SUITE_TEST_CLASS = client.{{ ( CLASS_NAME_PREFIX ~ 's' ~ ('_' ~ CLASS_VERSION if CLASS_VERSION else '') ) | lower }}
-
-# Define any special parameters needed for list() and get() calls
-LIST_KWARGS = {"pipeline_identifier": "simple_test"}
-GET_KWARGS = {"pipeline_identifier": "simple_test"}
-DELETE_KWARGS = {"pipeline_identifier": "simple_test"}
-
-print(f"{f' {SUITE_NAME} ':#^40}")
-print(f"{SUITE_NAME} -> List")
-for list_resource in [elem for elem in SUITE_TEST_CLASS.list(**LIST_KWARGS)]:
-    print(f"\t \t -> : {list_resource.identifier}")
-
-resource_request = {{ (CLASS_NAME_PREFIX | title) ~ (CLASS_VERSION|upper if CLASS_VERSION else '') }}CreateRequest(
+SUITE_CREATE_OBJECT = {{ (CLASS_NAME_PREFIX | title) ~ (CLASS_VERSION|upper if CLASS_VERSION else '') }}CreateRequest(
     identifier=SUITE_TEST_ID,
     name=SUITE_TEST_NAME,
     description="Smoke Test Validation - Create",
 )
+OVERRIDE_SCOPES = global_test_scopes
+# OVERRIDE_SCOPES = project_test_scopes
 
-# Attempt to get existing resource
-resource = SUITE_TEST_CLASS.get(identifier=resource_request.identifier, **GET_KWARGS)
-if resource:
-    print(f"\t -> Get : {resource.identifier}")
-    resource_request.description = "Smoke Test Validation - Update"
-    resource = SUITE_TEST_CLASS.update(identifier=resource.identifier, body=resource_request)
-    print(f"\t -> Updated : {resource.identifier}")
-else:
-    # Create if not found
-    resource = SUITE_TEST_CLASS.create(resource_request)
-    print(f"\t -> Created : {resource.identifier}")
-    resource_request.description = "Smoke Test Validation - Update after create"
-    resource = SUITE_TEST_CLASS.update(identifier=resource.identifier, body=resource_request)
-    print(f"\t -> Updated : {resource.identifier}")
+LIST_KWARGS = {}
+GET_KWARGS = {}
+UPDATE_KWARGS = {}
+DELETE_KWARGS = {}
 
-print(f"{SUITE_NAME} -> List")
-for list_resource in [elem for elem in SUITE_TEST_CLASS.list(**LIST_KWARGS)]:
-    print(f"\t \t -> : {list_resource.identifier}")
+print(f"{f' {SUITE_NAME} ':#^40}")
 
-if cleanup or unit_cleanup:
-    SUITE_TEST_CLASS.delete(identifier=resource.identifier, **DELETE_KWARGS)
-    print(f"\t -> Delete : {resource.identifier}")
+for level, test_scope in OVERRIDE_SCOPES.items():
+    print(f"{SUITE_NAME} == Scope == {level} ==")
+
+    print(f"{SUITE_NAME} -> List")
+    for list_resource in [elem for elem in SUITE_TEST_CLASS.list(**LIST_KWARGS,scope=test_scope)]:
+        print(f"\t \t -> : {list_resource.identifier}")
+
+    test_create_request = SUITE_CREATE_OBJECT
+    validation_object = SUITE_TEST_CLASS.get(identifier=test_create_request.identifier, **GET_KWARGS,scope=test_scope)
+    if validation_object:
+        print(f"\t -> Get : {validation_object.identifier}")
+        test_create_request.description = "Smoke Test Validation - Update"
+        validation_object = SUITE_TEST_CLASS.update(
+            identifier=validation_object.identifier, body=test_create_request,
+            **UPDATE_KWARGS,scope=test_scope
+        )
+        print(f"\t -> Updated : {validation_object.identifier}")
+
+    else:
+        validation_object = SUITE_TEST_CLASS.create(test_create_request,scope=test_scope)
+        print(f"\t -> Created : {validation_object.identifier}")
+        validation_object.description = "Smoke Test Validation - Update after create"
+        validation_object = SUITE_TEST_CLASS.update(
+            identifier=validation_object.identifier, body=test_create_request,
+            **UPDATE_KWARGS,scope=test_scope
+        )
+        print(f"\t -> Updated : {validation_object.identifier}")
+    print(f"{SUITE_NAME} -> List")
+    for validate_method_list in [elem for elem in SUITE_TEST_CLASS.list(**LIST_KWARGS,scope=test_scope)]:
+        print(f"\t \t -> : {validate_method_list.identifier}")
+
+    if cleanup:
+        SUITE_TEST_CLASS.delete(identifier=validation_object.identifier, **DELETE_KWARGS,scope=test_scope)
+        print(f"\t -> Delete : {validation_object.identifier}")

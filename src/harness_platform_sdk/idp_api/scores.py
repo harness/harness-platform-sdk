@@ -1,6 +1,6 @@
-"""Scoress API client for Harness SDK.
+"""Scores API client for Harness SDK.
 
-Provides CRUD operations for scores resources.
+Provides query and calculation operations for scorecard scores.
 """
 
 from __future__ import annotations
@@ -71,27 +71,22 @@ class ScoreApi:
         return getattr(self, "_default_params", None)
 
     @default_params.setter
-    def default_params(self, resolved: Scope) -> dict:
-        """Resolve Scope Variables and Set Default Params.
+    def default_params(self, resolved: Scope) -> None:
+        """Resolve scope into query string parameters and cache them.
 
         Args:
             resolved: Scope containing account/org/project context.
-            scope: Call-time scope (takes precedence).
-
-        Returns:
-            Dictionary of Parsed Querystrings from the scope
 
         Raises:
             ScopeNotSetError: If required fields are missing.
         """
+        path_template = ["accountIdentifier={account_id}"]
+        if resolved.org is not None:
+            path_template.append("orgIdentifier={org}")
+        if resolved.project is not None:
+            path_template.append("projectIdentifier={project}")
         self._default_params = self._client._build_url(
-            "&".join(
-                [
-                    "accountIdentifier={account_id}",
-                    "orgIdentifier={org}",
-                    "projectIdentifier={project}",
-                ]
-            ),
+            "&".join(path_template),
             resolved,
             is_params=True,
         )
@@ -102,36 +97,41 @@ class ScoreApi:
         return getattr(self, "_resolved_scope", None)
 
     @resolved_scope.setter
-    def resolved_scope(self, scope: Scope) -> str:
-        """Resolve Scope Variables and Set Default Params.
+    def resolved_scope(self, scope: Scope) -> None:
+        """Resolve and cache the scope, then derive default query parameters and IDP hierarchy.
 
         Args:
-            scope: Call-time scope (takes precedence).
-
-        Returns:
-            Resolved Scope with all required fields.
+            scope: Call-time scope (takes precedence over client defaults).
 
         Raises:
             ScopeNotSetError: If required fields are missing.
         """
         self._resolved_scope = self._client._resolve_scope(scope)
-        # Call out to configure the default params
+        # Automatically configure query parameters from resolved scope
         self.default_params = self._resolved_scope
+        # Resolve the IDP scope hierarchy (account:org:project)
         self.idp_scope = self._client._resolve_idp_hierarchy(self.resolved_scope)
 
-    def _wrapped_body(self, body: ScoreCreateRequest, is_yaml: bool | None = False) -> dict:
-        """Resolve and wrap the body payload to additionally inject scope details into the payload."""
-        body = body.model_dump(exclude_none=True)
+    def _wrapped_body(self, body, is_yaml: bool | None = False) -> dict:
+        """Prepare request body with scope identifiers and optional YAML serialization.
 
-        if "accountIdentifier" not in body or body["accountIdentifier"] is None:
-            body["accountIdentifier"] = self.resolved_scope.account_id
-        if "orgIdentifier" not in body or body["orgIdentifier"] is None:
-            body["orgIdentifier"] = self.resolved_scope.org
-        if "projectIdentifier" not in body or body["projectIdentifier"] is None:
-            body["projectIdentifier"] = self.resolved_scope.project
+        Note: Since wrap_key is None and should_wrap is False, returns unwrapped body.
+        """
+        if hasattr(body, "model_dump"):
+            body = body.model_dump(exclude_none=True)
+
+        # Fill in scope identifiers if not provided in request
+        if isinstance(body, dict):
+            if "accountIdentifier" not in body or body["accountIdentifier"] is None:
+                body["accountIdentifier"] = self.resolved_scope.account_id
+            if "orgIdentifier" not in body or body["orgIdentifier"] is None:
+                body["orgIdentifier"] = self.resolved_scope.org
+            if "projectIdentifier" not in body or body["projectIdentifier"] is None:
+                body["projectIdentifier"] = self.resolved_scope.project
 
         response = {self.wrap_key: body}
 
+        # Since wrap_key is None and should_wrap is False, return unwrapped body
         if not self.should_wrap or self.wrap_key is None:
             return body
 
@@ -141,24 +141,22 @@ class ScoreApi:
         return response
 
     def _unwrapped_response(self, unwrapped_response: dict) -> ScoreResponse:
-        """Resolve and wrap the body payload to additionally inject scope details into the payload."""
-        # 2026-04-20
-        # NOTE: This is a workaround because the payload doesn't return a completely standardized
-        # response. Therefore, we need to construct one.
+        """Convert API response to ScoreResponse model."""
         response_obj = unwrapped_response
         return ScoreResponse(**response_obj)
 
     def _unwrapped_aggregated_response(self, unwrapped_response: dict) -> ScoreResponse:
-        """Resolve and wrap the body payload to additionally inject scope details into the payload."""
-        # 2026-07-07
-        # NOTE: This is a workaround because the payload doesn't return a completely standardized
-        # response. Therefore, we need to construct one.
+        """Flatten aggregated API response by extracting entity data and computing overall score.
+
+        Extracts identifier/kind from nested entity, collects scores, and computes average.
+        """
         response_obj = unwrapped_response
         if "entity" in response_obj:
             response_obj["identifier"] = response_obj["entity"]["title"]
             response_obj["kind"] = response_obj["entity"]["kind"]
             response_obj["scorecard_scores"] = response_obj["entity"]["scores"]
             scores = response_obj["entity"]["scores"]
+            # Compute overall score as average of all scorecard scores
             response_obj["overall_score"] = (
                 sum(s["score"] for s in scores) / len(scores) if scores else 0
             )
@@ -205,6 +203,7 @@ class ScoreApi:
             "tags": tags,
             "lifecycle": lifecycle,
         }
+        # Filter out None/empty values from payload to avoid sending unused filters
         payload = {k: v for k, v in payload.items() if v}
 
         output = self._client._paginate(
@@ -245,6 +244,7 @@ class ScoreApi:
             self.resolved_scope,
             root_api_path=self.root_api_path,
         )
+        # Format entity identifier as "scope/kind/identifier"
         kwargs.update({"entity_identifier": "/".join([self.idp_scope, kind, identifier])})
         outputs = self._client._paginate(
             url,
@@ -286,6 +286,7 @@ class ScoreApi:
             self.resolved_scope,
             root_api_path=self.root_api_path,
         )
+        # Format entity identifier as "scope/kind/identifier"
         self.default_params["entity_identifier"] = "/".join([self.idp_scope, kind, identifier])
 
         response = self._client._get(url, params=self.default_params, response_model=None)
@@ -307,18 +308,18 @@ class ScoreApi:
     def recalibrate(
         self, identifier: str, kind: str, scorecard_identifier: str, scope: Scope | None = None
     ) -> ScoreSummaryResponse:
-        """API for Recalibrating the score for scorecard of entity.
+        """Recalibrate the score for a scorecard on an entity.
+
+        Triggers a recalculation of the specified scorecard against the entity.
 
         Args:
-            body: Request body.
-            dry_run: If True, perform a dry run without persisting changes.
             identifier: Entity identifier.
             kind: Entity kind.
-            scorecard_identifier: Scorecard Identifer.
-            scope: Entity Scope . If None, uses client default scope.
+            scorecard_identifier: Scorecard identifier to recalibrate.
+            scope: Entity scope. If None, uses client default scope.
 
         Returns:
-            ScoreResponse: The requested scores.
+            ScoreSummaryResponse: Updated scorecard summary after recalibration.
 
         Raises:
             ScopeNotSetError: If scope cannot be resolved.

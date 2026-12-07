@@ -18,8 +18,8 @@ class TemplateV0Core(HarnessModel):
     account_identifier: str = Field(
         default=None, alias=AliasChoices("accountId", "accountIdentifier")
     )
-    org_identifier: str = Field(default=None, alias="orgIdentifier")
-    project_identifier: str = Field(default=None, alias="projectIdentifier")
+    org_identifier: str | None = Field(default=None, alias="orgIdentifier")
+    project_identifier: str | None = Field(default=None, alias="projectIdentifier")
     description: str | None = None
     tags: dict[str, str] | None = {}
     created_at: int = Field(default=None, alias="createdAt")

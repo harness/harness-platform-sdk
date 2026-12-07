@@ -1,6 +1,6 @@
-"""Entitiess API client for Harness SDK.
+"""Entities API client for Harness SDK.
 
-Provides CRUD operations for entitiess resources.
+Provides CRUD operations for entity resources.
 """
 
 from __future__ import annotations
@@ -23,7 +23,7 @@ from harness_platform_sdk.scope import Scope
 
 
 class EntityApi:
-    """API client for entitiess operations."""
+    """API client for entity operations."""
 
     def __init__(self, client: HarnessClient) -> None:
         """Initialize EntityApi with HarnessClient.
@@ -75,26 +75,22 @@ class EntityApi:
         return getattr(self, "_default_params", None)
 
     @default_params.setter
-    def default_params(self, resolved: Scope) -> dict:
-        """Resolve Scope Variables and Set Default Params.
+    def default_params(self, resolved: Scope) -> None:
+        """Resolve scope into query string parameters and cache them.
 
         Args:
             resolved: Scope containing account/org/project context.
-            scope: Call-time scope (takes precedence).
-
-        Returns:
-            Dictionary of Parsed Querystrings from the scope
 
         Raises:
             ScopeNotSetError: If required fields are missing.
         """
-        scope_url = ["accountIdentifier={account_id}"]
+        path_template = ["accountIdentifier={account_id}"]
         if resolved.org is not None:
-            scope_url.append("orgIdentifier={org}")
+            path_template.append("orgIdentifier={org}")
         if resolved.project is not None:
-            scope_url.append("projectIdentifier={project}")
+            path_template.append("projectIdentifier={project}")
         self._default_params = self._client._build_url(
-            "&".join(scope_url),
+            "&".join(path_template),
             resolved,
             is_params=True,
         )
@@ -105,33 +101,36 @@ class EntityApi:
         return getattr(self, "_resolved_scope", None)
 
     @resolved_scope.setter
-    def resolved_scope(self, scope: Scope) -> str:
-        """Resolve Scope Variables and Set Default Params.
+    def resolved_scope(self, scope: Scope) -> None:
+        """Resolve and cache the scope, then derive default query parameters and IDP hierarchy.
 
         Args:
-            scope: Call-time scope (takes precedence).
-
-        Returns:
-            Resolved Scope with all required fields.
+            scope: Call-time scope (takes precedence over client defaults).
 
         Raises:
             ScopeNotSetError: If required fields are missing.
         """
         self._resolved_scope = self._client._resolve_scope(scope)
-        # Call out to configure the default params
+        # Automatically configure query parameters from resolved scope
         self.default_params = self._resolved_scope
+        # Resolve the IDP scope hierarchy (account:org:project)
         self.idp_scope = self._client._resolve_idp_hierarchy(self.resolved_scope)
 
     def _wrapped_body(self, body: EntityCreateRequest, is_yaml: bool | None = False) -> dict:
-        """Resolve and wrap the body payload to additionally inject scope details into the payload."""
-        # Get the current object Class Name to handle the YAML constructs
-        current_object_class_name = body.__class__.__name__
+        """Prepare entity request body in YAML format with scope identifiers and API version.
+
+        Converts pydantic model to dict, loads embedded YAML if present, fills in scope identifiers,
+        and returns the entire entity as YAML string (required format by API).
+        """
+        # Convert pydantic model to dict
         if isinstance(body, EntityCreateRequest):
             body = body.model_dump(exclude_none=True)
 
+        # Parse YAML if embedded in body
         if "yaml" in body:
             body = yaml.safe_load(body["yaml"])
 
+        # Fill in scope identifiers if not provided in request
         if "accountIdentifier" not in body or body["accountIdentifier"] is None:
             body["accountIdentifier"] = self.resolved_scope.account_id
         if "orgIdentifier" not in body or body["orgIdentifier"] is None:
@@ -139,39 +138,33 @@ class EntityApi:
         if "projectIdentifier" not in body or body["projectIdentifier"] is None:
             body["projectIdentifier"] = self.resolved_scope.project
 
+        # Add required Kubernetes-style metadata if missing
         if "apiVersion" not in body:
             body["apiVersion"] = "harness.io/v1"
 
         if "metadata" not in body:
-            body["metadata"] = {"description": body["description"]}
+            body["metadata"] = {"description": body.get("description", "")}
 
         if "spec" not in body:
-            body["spec"] = {"lifecycle": body["lifecycle"]}
+            body["spec"] = {"lifecycle": body.get("lifecycle", "")}
 
+        # Remove description from top level (now in metadata)
         if "description" in body:
             del body["description"]
+
+        # API requires entity as YAML string
         response = {"yaml": yaml.dump(body)}
         return response
 
-        response = {self.wrap_key: body}
-
-        if not self.should_wrap or self.wrap_key is None:
-            return body
-
-        if is_yaml:
-            return yaml.dump(response)
-
-        return response
-
     def _unwrapped_response(self, unwrapped_response: dict) -> EntityResponse:
-        """Resolve and wrap the body payload to additionally inject scope details into the payload."""
+        """Convert API response to EntityResponse model."""
         response_obj = unwrapped_response
         return EntityResponse(**response_obj)
 
     def list(
         self, scope: Scope | None = None, recursive=False, **kwargs
     ) -> Iterator[EntityResponse]:
-        """List entitiesss in the specified organization.
+        """List entities in the specified organization.
 
         Args:
             scope: Scope containing org. If None, uses client default scope.
@@ -179,7 +172,7 @@ class EntityApi:
             **kwargs: Additional query parameters (e.g., searchTerm).
 
         Yields:
-            EntityResponse: Individual entitiess items across all pages.
+            EntityResponse: Individual entity items across all pages.
 
         Raises:
             ScopeNotSetError: If scope cannot be resolved.
@@ -203,15 +196,15 @@ class EntityApi:
         )
 
     def get(self, identifier: str, kind: str, scope: Scope | None = None) -> EntityResponse:
-        """Get a single entitiess by ID.
+        """Get a single entity by ID and kind.
 
         Args:
-            kind: Parameter.
-            identifier: Entities identifier.
+            identifier: Entity identifier.
+            kind: Entity kind.
             scope: Scope containing resource scope. If None, uses client default scope.
 
         Returns:
-            EntityResponse: The requested entitiess.
+            EntityResponse: The requested entity.
 
         Raises:
             ScopeNotSetError: If scope cannot be resolved.
@@ -237,15 +230,14 @@ class EntityApi:
         return EntityResponse(**unwrapped)
 
     def create(self, body: EntityCreateRequest, scope: Scope | None = None) -> EntityResponse:
-        """Create a new entitiess.
+        """Create a new entity.
 
         Args:
-            body: EntityCreateRequest request with required fields.
+            body: EntityCreateRequest with required fields.
             scope: Scope containing resource scope. If None, uses client default scope.
-            scope: Scope containing org. If None, uses client default scope.
 
         Returns:
-            EntityResponse: The created entitiess.
+            EntityResponse: The created entity.
 
         Raises:
             ScopeNotSetError: If scope cannot be resolved.
@@ -272,17 +264,16 @@ class EntityApi:
         body: EntityCreateRequest,
         scope: Scope | None = None,
     ) -> EntityResponse:
-        """Update an existing entitiess.
+        """Update an existing entity.
 
         Args:
-            identifier: Parameter.
-            kind: Parameter.
-            identifier: entitiess identifier.
-            body: EntityCreateRequest request with updated fields.
+            identifier: Entity identifier.
+            kind: Entity kind.
+            body: EntityCreateRequest with updated fields.
             scope: Scope containing resource scope. If None, uses client default scope.
 
         Returns:
-            EntityResponse: The updated entitiess.
+            EntityResponse: The updated entity.
 
         Raises:
             ScopeNotSetError: If scope cannot be resolved.
@@ -306,11 +297,11 @@ class EntityApi:
         return EntityResponse(**unwrapped)
 
     def delete(self, identifier: str, kind: str, scope: Scope | None = None) -> dict | None:
-        """Delete a entitiess.
+        """Delete an entity.
 
         Args:
-            kind: Parameter.
-            identifier: entitiess identifier.
+            identifier: Entity identifier.
+            kind: Entity kind.
             scope: Scope containing resource scope. If None, uses client default scope.
 
         Returns:

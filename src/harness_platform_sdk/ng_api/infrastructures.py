@@ -71,27 +71,22 @@ class InfrastructuresApi:
         return getattr(self, "_default_params", None)
 
     @default_params.setter
-    def default_params(self, resolved: Scope) -> dict:
-        """Resolve Scope Variables and Set Default Params.
+    def default_params(self, resolved: Scope) -> None:
+        """Resolve scope into query string parameters and cache them.
 
         Args:
             resolved: Scope containing account/org/project context.
-            scope: Call-time scope (takes precedence).
-
-        Returns:
-            Dictionary of Parsed Querystrings from the scope
 
         Raises:
             ScopeNotSetError: If required fields are missing.
         """
+        path_template = ["accountIdentifier={account_id}"]
+        if resolved.org is not None:
+            path_template.append("orgIdentifier={org}")
+        if resolved.project is not None:
+            path_template.append("projectIdentifier={project}")
         self._default_params = self._client._build_url(
-            "&".join(
-                [
-                    "accountIdentifier={account_id}",
-                    "orgIdentifier={org}",
-                    "projectIdentifier={project}",
-                ]
-            ),
+            "&".join(path_template),
             resolved,
             is_params=True,
         )
@@ -102,20 +97,17 @@ class InfrastructuresApi:
         return getattr(self, "_resolved_scope", None)
 
     @resolved_scope.setter
-    def resolved_scope(self, scope: Scope) -> str:
-        """Resolve Scope Variables and Set Default Params.
+    def resolved_scope(self, scope: Scope) -> None:
+        """Resolve and cache the scope, then derive default query parameters.
 
         Args:
-            scope: Call-time scope (takes precedence).
-
-        Returns:
-            Resolved Scope with all required fields.
+            scope: Call-time scope (takes precedence over client defaults).
 
         Raises:
             ScopeNotSetError: If required fields are missing.
         """
         self._resolved_scope = self._client._resolve_scope(scope)
-        # Call out to configure the default params
+        # Automatically configure query parameters from resolved scope
         self.default_params = self._resolved_scope
 
     def _wrapped_body(
@@ -126,10 +118,12 @@ class InfrastructuresApi:
 
         if "accountIdentifier" not in body or body["accountIdentifier"] is None:
             body["accountIdentifier"] = self.resolved_scope.account_id
-        if "orgIdentifier" not in body or body["orgIdentifier"] is None:
-            body["orgIdentifier"] = self.resolved_scope.org
-        if "projectIdentifier" not in body or body["projectIdentifier"] is None:
-            body["projectIdentifier"] = self.resolved_scope.project
+        if self.resolved_scope.org is not None:
+            if "orgIdentifier" not in body or body["orgIdentifier"] is None:
+                body["orgIdentifier"] = self.resolved_scope.org
+        if self.resolved_scope.project is not None:
+            if "projectIdentifier" not in body or body["projectIdentifier"] is None:
+                body["projectIdentifier"] = self.resolved_scope.project
 
         # 2026-04-21
         # NOTE: We are going to reformat the wrapped body to align to the required payload
@@ -141,11 +135,13 @@ class InfrastructuresApi:
             "description": body.get("description", ""),
             "tags": body.get("tags", {}),
             "environmentRef": body["environment_identifier"],
-            "orgIdentifier": body["orgIdentifier"],
-            "projectIdentifier": body["projectIdentifier"],
             "type": body["type"],
             "deploymentType": body["deployment_type"],
         }
+        if "orgIdentifier" in body:
+            output_body["orgIdentifier"] = body["orgIdentifier"]
+        if "projectIdentifier" in body:
+            output_body["projectIdentifier"] = body["projectIdentifier"]
         output_yaml_body = output_body.copy()
         # output_yaml_body["infrastructureDefinition"] = {
         #     "type": body["type"],

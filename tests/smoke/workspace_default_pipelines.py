@@ -1,3 +1,20 @@
+"""
+Smoke test for Workspace Default Pipelines API (default pipeline CRUD operations).
+
+Test Coverage:
+  - List default pipelines (project-level and workspace-level)
+  - Get default pipeline by operation
+  - Update default pipeline at project level
+  - Update default pipeline at workspace level
+  - Delete default pipeline (if unit_cleanup=True)
+
+Scope: Project-level with workspace-scoped variants
+Fixture Dependency: Workspaces (Tier 3)
+
+Note: This test is currently DISABLED (commented out) as the API requires active workspace setup.
+To enable: uncomment all lines and ensure workspace fixtures are provisioned.
+"""
+
 # import json
 
 # ####################

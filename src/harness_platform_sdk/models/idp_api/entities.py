@@ -21,8 +21,8 @@ class EntityResponse(HarnessModel):
     identifier: str
     name: str
     account_identifier: str = Field(default=None, alias="accountIdentifier")
-    org_identifier: Optional[str] = Field(default=None, alias="orgIdentifier")
-    project_identifier: Optional[str] = Field(default=None, alias="projectIdentifier")
+    org_identifier: str | None = Field(default=None, alias="orgIdentifier")
+    project_identifier: str | None = Field(default=None, alias="projectIdentifier")
     description: str | None = None
     tags: list[str, str] | None = []
     #####
@@ -38,8 +38,8 @@ class EntityCreateRequest(HarnessModel):
     identifier: str
     name: str
     account_identifier: str = Field(default=None, alias="accountIdentifier")
-    org_identifier: str = Field(default=None, alias="orgIdentifier")
-    project_identifier: str = Field(default=None, alias="projectIdentifier")
+    org_identifier: str | None = Field(default=None, alias="orgIdentifier")
+    project_identifier: str | None = Field(default=None, alias="projectIdentifier")
     description: str | None = None
     tags: list[str, str] | None = []
     type: str

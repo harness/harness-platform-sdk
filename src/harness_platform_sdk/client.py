@@ -5,10 +5,15 @@ error handling, and pagination. Supports both context manager and explicit close
 """
 
 import json
+import os
+import ssl
 import time
+import warnings
 from typing import Any, Callable, Generator, TypeVar
-from urllib.parse import parse_qs
+from urllib.parse import parse_qs, urlsplit
+from urllib.request import proxy_bypass_environment
 
+import certifi
 import httpx
 import tenacity
 import yaml
@@ -52,6 +57,7 @@ class HarnessClient:
         default_org: str | None = None,
         default_project: str | None = None,
         base_url: str | None = None,
+        proxy: str | None = None,
     ):
         """Initialize HarnessClient.
 
@@ -65,9 +71,11 @@ class HarnessClient:
             default_org: Default organization for scope resolution.
             default_project: Default project for scope resolution.
             base_url: Base URL for Harness API (used if config not provided).
+            proxy: HTTP/HTTPS proxy URL (overrides config.proxy if provided).
 
         Raises:
             ValueError: If neither config nor (api_key, account_id) provided.
+            FileNotFoundError: If ca_cert or cert_file paths do not exist.
 
         Example:
             Initialize with keyword arguments::
@@ -91,6 +99,18 @@ class HarnessClient:
 
                 with HarnessClient(api_key="key", account_id="acct") as client:
                     orgs = client.organizations.list_organizations()
+
+            With proxy support::
+
+                # Via environment variable (HTTPS_PROXY or HTTP_PROXY)
+                client = HarnessClient(api_key="key", account_id="acct")
+
+                # Via explicit proxy kwarg
+                client = HarnessClient(
+                    api_key="key",
+                    account_id="acct",
+                    proxy="http://user:pass@proxy.corp:8080"
+                )
         """
         if config is None:
             if api_key is None or account_id is None:
@@ -98,13 +118,17 @@ class HarnessClient:
             config_kwargs = {"api_key": api_key, "account_id": account_id}
             if base_url is not None:
                 config_kwargs["base_url"] = base_url
+            if proxy is not None:
+                config_kwargs["proxy"] = proxy
             self._config = HarnessConfig(**config_kwargs)
         else:
-            # If base_url kwarg is provided, it takes precedence over config's value
+            # Build update dict with kwarg overrides
+            updates = {}
             if base_url is not None:
-                self._config = config.model_copy(update={"base_url": base_url})
-            else:
-                self._config = config
+                updates["base_url"] = base_url
+            if proxy is not None:
+                updates["proxy"] = proxy
+            self._config = config.model_copy(update=updates) if updates else config
 
         # Build HTTP client with retry transport
         self._http_client = self._build_http_client()
@@ -141,13 +165,109 @@ class HarnessClient:
         self.close()
         return False
 
+    def _build_ssl_context(self) -> ssl.SSLContext:
+        """Build SSL context with CA cert, client cert, and verification settings.
+
+        Ported from harness-python-api-sdk/rest.py with CA cert precedence:
+        1. config.ca_cert (explicit)
+        2. REQUESTS_CA_BUNDLE env var
+        3. SSL_CERT_FILE env var
+        4. certifi.where() (system default)
+
+        Raises:
+            FileNotFoundError: If ca_cert or cert_file path does not exist.
+            ValueError: If key_file is set without cert_file.
+
+        Returns:
+            Configured ssl.SSLContext.
+        """
+        # Determine CA bundle path
+        ca_certs = (
+            self._config.ca_cert
+            or os.environ.get("REQUESTS_CA_BUNDLE")
+            or os.environ.get("SSL_CERT_FILE")
+            or certifi.where()
+        )
+
+        # Verify CA cert path exists
+        if ca_certs and not os.path.exists(ca_certs):
+            raise FileNotFoundError(
+                f"CA certificate file not found: {ca_certs} "
+                f"(from config.ca_cert or REQUESTS_CA_BUNDLE/SSL_CERT_FILE env)"
+            )
+
+        # Build SSL context
+        ctx = ssl.create_default_context(cafile=ca_certs)
+
+        # Apply verification settings
+        if not self._config.verify_ssl:
+            ctx.check_hostname = False  # Must disable before setting CERT_NONE
+            ctx.verify_mode = ssl.CERT_NONE
+
+        # Apply X509 strictness patch if env var set
+        if os.environ.get("SSL_VERIFY_X509_STRICT", "true").lower() == "false":
+            ctx.verify_flags &= ~(ssl.VERIFY_X509_STRICT | ssl.VERIFY_X509_PARTIAL_CHAIN)
+
+        # Load client certificate if provided (mTLS)
+        if self._config.cert_file:
+            if not os.path.exists(self._config.cert_file):
+                raise FileNotFoundError(
+                    f"Client certificate file not found: {self._config.cert_file}"
+                )
+
+            if self._config.key_file and not os.path.exists(self._config.key_file):
+                raise FileNotFoundError(f"Client key file not found: {self._config.key_file}")
+
+            ctx.load_cert_chain(certfile=self._config.cert_file, keyfile=self._config.key_file)
+
+        return ctx
+
+    def _resolve_proxy(self) -> str | None:
+        """Resolve proxy URL, respecting NO_PROXY environment variable.
+
+        If the base_url host matches NO_PROXY patterns, returns None to bypass the proxy.
+        Otherwise returns the configured proxy URL (if any).
+
+        Returns:
+            Proxy URL string, or None if no proxy or if NO_PROXY matches.
+        """
+        if not self._config.proxy:
+            return None
+
+        # Check NO_PROXY: returns True if host should bypass proxy
+        host = urlsplit(self._config.base_url).hostname
+        if host and proxy_bypass_environment(host):
+            return None
+
+        return self._config.proxy
+
     def _build_http_client(self) -> httpx.Client:
         """Build and return a new httpx.Client with current config.
+
+        Configures SSL/TLS, proxy, and retry settings. The SSL context is reused
+        for both the main connection and proxy connections (for https:// proxies).
 
         Returns:
             A new httpx.Client configured with current settings.
         """
-        transport = httpx.HTTPTransport(retries=self._config.max_retries)
+        # Build SSL context with CA cert and client cert settings
+        ctx = self._build_ssl_context()
+
+        # Resolve proxy (respecting NO_PROXY)
+        proxy_url = self._resolve_proxy()
+
+        # Build transport with SSL context and optional proxy
+        transport_kwargs = {
+            "retries": self._config.max_retries,
+            "verify": ctx,
+        }
+
+        # Add proxy to transport if configured (not to client level)
+        if proxy_url:
+            transport_kwargs["proxy"] = httpx.Proxy(proxy_url, ssl_context=ctx)
+
+        transport = httpx.HTTPTransport(**transport_kwargs)
+
         return httpx.Client(
             base_url=self._config.base_url,
             timeout=self._config.timeout,
@@ -157,7 +277,6 @@ class HarnessClient:
                 "x-account-id": self._config.account_id,
                 "Content-Type": "application/json",
             },
-            verify=self._config.verify_ssl,
         )
 
     def close(self) -> None:
@@ -283,6 +402,8 @@ class HarnessClient:
         Raises:
             ScopeNotSetError: If account_id is missing after resolution.
         """
+        if scope is not None:
+            return scope
         if scope is None:
             scope = self._default_scope
 

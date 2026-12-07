@@ -226,7 +226,7 @@ class TestRoleAssignmentsApi:
         assert params is not None
 
     def test_wrapped_body_returns_body_when_not_wrapped(self, api):
-        """Test _wrapped_body returns body unchanged when should_wrap is False."""
+        """Test _wrapped_body returns body as dict when should_wrap is False."""
         api._resolved_scope = Scope(account_id="acc123", org="org123", project="proj123")
         body = RoleAssignmentCreateRequest(
             role_identifier="_project_admin",
@@ -236,7 +236,12 @@ class TestRoleAssignmentsApi:
         )
         wrapped = api._wrapped_body(body)
 
+        # When should_wrap=False, body is converted to dict but not wrapped in unwrap_key
+        # expected = body
         assert wrapped == body
+        assert not any(
+            key == api.unwrap_key for key in wrapped.model_dump(exclude_none=True).keys()
+        )
 
     def test_get_empty_response(self, api, mock_client):
         """Test get with empty response."""

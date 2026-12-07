@@ -172,7 +172,7 @@ def main():
       "global_project_id": "FIXTURE_PLACEHOLDER",
       "global_project_name": "Fixture Placeholder",
       "global_project_pipeline_id": "default_list_pipeline",
-      "global_project_environment_id": "default_list_environment",
+      "global_default_environment_id": "default_list_environment",
       "global_project_connector": "default_list_connector",
       "global_project_secret": "default_list_secret",
       "global_project_workspace": "default_list_workspace",
@@ -186,6 +186,14 @@ def main():
         org=fixture_scope["global_org_id"],
         project=fixture_scope["global_project_id"]
     )
+    fixture_scope["global_test_scopes"] = {
+        "account": Scope(account_id=config.account_id),
+        "organization": Scope(account_id=config.account_id, org=fixture_scope["global_org_id"]),
+        "project": client._default_scope
+    }
+    fixture_scope["project_test_scopes"] = {
+        "project": client._default_scope
+    }
 
     test_globals = {**globals(), "client": client,"cleanup":args.cleanup, **fixture_scope}
 
