@@ -43,6 +43,7 @@ pip install harness-platform-sdk
   - API key, account ID, base URL
   - Timeout, retry settings
   - SSL verification control
+  - Proxy, custom CA certificate, and client certificate (mTLS) settings
 
 - **`Scope`** — Request context model
   - Frozen Pydantic model
@@ -102,6 +103,31 @@ config = HarnessConfig(
 )
 client = HarnessClient(config=config)
 ```
+
+### Proxy and CA Certificates
+
+```python
+# Proxy via environment (HTTPS_PROXY / HTTP_PROXY, honors NO_PROXY)
+client = HarnessClient(api_key="key", account_id="acc")
+
+# Explicit proxy (credentials are redacted in repr)
+client = HarnessClient(
+    api_key="key",
+    account_id="acc",
+    proxy="http://user:pass@proxy.corp:8080"
+)
+
+# Custom CA bundle and client certificate (mTLS)
+config = HarnessConfig(
+    api_key="key",
+    account_id="acc",
+    ca_cert="/path/to/ca.pem",
+    cert_file="/path/to/client.pem",
+    key_file="/path/to/client.key"
+)
+```
+
+See [Proxy and CA Certificate Support](docs/proxy_and_ca_cert_support.md) for details.
 
 ## Error Handling
 
@@ -214,7 +240,7 @@ See [Terraform Fixtures](tests/fixtures/terraform/README.md) for fixture structu
 
 ## Version
 
-- **Current:** 1.1.0
+- **Current:** 1.2.0
 - **Stability:** Production-ready (v1.0.0+ release)
 
 ## License

@@ -5,6 +5,61 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-07
+
+### Added
+
+- **Proxy Support** — HTTP/HTTPS proxy configuration for `HarnessClient`
+  - Added `proxy` keyword argument to `HarnessClient` and `proxy` field to `HarnessConfig`
+  - Reads proxy from `HTTPS_PROXY`, `https_proxy`, `HTTP_PROXY`, `http_proxy` environment variables when not set explicitly
+  - Honors `NO_PROXY` environment variable to bypass the proxy for matching hosts
+  - Supports proxy authentication via credentials in the proxy URL, redacted in `HarnessConfig.__repr__`
+
+- **CA Certificate and mTLS Support** — Custom TLS configuration
+  - Added `ca_cert`, `cert_file`, and `key_file` fields to `HarnessConfig`
+  - CA bundle precedence: `ca_cert`, `REQUESTS_CA_BUNDLE`, `SSL_CERT_FILE`, then `certifi`
+  - Added `SSL_VERIFY_X509_STRICT` environment variable support to relax X509 strict verification
+  - Added `certifi` dependency
+
+- **Proxy Documentation and Tests** — Guidance and coverage for proxy and CA certificate support
+  - Added `docs/proxy_and_ca_cert_support.md`
+  - Added `tests/test_proxy_and_ca_support.py`
+
+- **Smoke Test Fixtures** — RBAC and multi-scope fixtures
+  - Added `tests/fixtures/terraform/rbac.tf` for roles, resource groups, and role assignments
+  - Added account, organization, and project scoped `default_list_environment` fixtures in `tests/fixtures/terraform/main.tf`
+  - Added `global_test_scopes` and `project_test_scopes` to `scripts/run_smoke_tests.py`
+
+### Updated
+
+- **Dependencies** — Tightened and extended SDK requirements
+  - Pinned `httpx` to `==0.28.1`
+  - Added `certifi>=2024.0.0`
+
+- **Client Scope Resolution** — `HarnessClient._resolve_scope` returns a call-time scope as-is instead of merging with defaults
+
+- **Hierarchy-Aware Scope Parameters** — Optional org and project query parameters across API classes
+  - Updated `default_params` in Authz (Roles, Resource Groups, Role Assignments), NG (Connectors, Environments V2, Infrastructures, Secrets, Service Overrides, Services, Variables), Pipeline (Input Sets, Triggers), Template, and IDP (Entities, Catalog Custom Properties, Scores) APIs
+  - Account and organization scoped calls omit `orgIdentifier` and `projectIdentifier` when not set
+
+- **Response and Request Models** — `org_identifier` and `project_identifier` are now `str | None`
+  - Updated models for Authz, IDP, NG, and Template APIs
+  - Updated `templates/base_api_model.py.j2` to match
+
+- **Docstrings** — Corrected and clarified API class and method docstrings
+  - Fixed pluralization typos in IDP Entities and Scores docstrings
+  - Removed duplicate and stale argument entries
+
+- **Smoke Tests** — Standardized smoke tests across all API resources
+  - Rewrote smoke tests under `tests/smoke/` to run across account, organization, and project scopes
+  - Updated `templates/base_smoke_test.py.j2` and `templates/base_api_class.py.j2`
+  - Renamed `global_project_environment_id` fixture key to `global_default_environment_id`
+  - Updated `tests/unit_tests/authz/test_role_assignments.py`
+
+- **Container Images** — Bumped Python base image from `3.14.7` to `3.14.10` in `Dockerfile` and `Dockerfile.CI`
+
+---
+
 ## [1.1.0] - 2026-10-23
 
 ### Added
