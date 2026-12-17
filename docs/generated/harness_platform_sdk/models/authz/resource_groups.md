@@ -45,10 +45,10 @@ Classes
     `name: str`
     :   The type of the None singleton.
 
-    `org_identifier: str`
+    `org_identifier: str | None`
     :   The type of the None singleton.
 
-    `project_identifier: str`
+    `project_identifier: str | None`
     :   The type of the None singleton.
 
     `resource_filter: dict | None`
@@ -100,10 +100,10 @@ Classes
     `name: str`
     :   The type of the None singleton.
 
-    `org_identifier: str`
+    `org_identifier: str | None`
     :   The type of the None singleton.
 
-    `project_identifier: str`
+    `project_identifier: str | None`
     :   The type of the None singleton.
 
     `resource_filter: dict | None`

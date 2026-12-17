@@ -101,10 +101,10 @@ Classes
     `name: str`
     :   The type of the None singleton.
 
-    `org_identifier: str`
+    `org_identifier: str | None`
     :   The type of the None singleton.
 
-    `project_identifier: str`
+    `project_identifier: str | None`
     :   The type of the None singleton.
 
     `spec: dict | None`
@@ -148,10 +148,10 @@ Classes
     `name: str`
     :   The type of the None singleton.
 
-    `org_identifier: str`
+    `org_identifier: str | None`
     :   The type of the None singleton.
 
-    `project_identifier: str`
+    `project_identifier: str | None`
     :   The type of the None singleton.
 
     `store_type: str`
@@ -197,10 +197,10 @@ Classes
     `name: str`
     :   The type of the None singleton.
 
-    `org_identifier: str`
+    `org_identifier: str | None`
     :   The type of the None singleton.
 
-    `project_identifier: str`
+    `project_identifier: str | None`
     :   The type of the None singleton.
 
     `store_type: str`
@@ -253,10 +253,10 @@ Classes
     `name: str`
     :   The type of the None singleton.
 
-    `org_identifier: str`
+    `org_identifier: str | None`
     :   The type of the None singleton.
 
-    `project_identifier: str`
+    `project_identifier: str | None`
     :   The type of the None singleton.
 
     `spec: dict`
@@ -308,10 +308,10 @@ Classes
     `name: str`
     :   The type of the None singleton.
 
-    `org_identifier: str`
+    `org_identifier: str | None`
     :   The type of the None singleton.
 
-    `project_identifier: str`
+    `project_identifier: str | None`
     :   The type of the None singleton.
 
     `spec: dict`
@@ -536,10 +536,10 @@ Classes
     `name: str`
     :   The type of the None singleton.
 
-    `org_identifier: str`
+    `org_identifier: str | None`
     :   The type of the None singleton.
 
-    `project_identifier: str`
+    `project_identifier: str | None`
     :   The type of the None singleton.
 
     `spec: dict`
@@ -591,10 +591,10 @@ Classes
     `name: str`
     :   The type of the None singleton.
 
-    `org_identifier: str`
+    `org_identifier: str | None`
     :   The type of the None singleton.
 
-    `project_identifier: str`
+    `project_identifier: str | None`
     :   The type of the None singleton.
 
     `spec: dict`
@@ -647,10 +647,10 @@ Classes
     `name: str`
     :   The type of the None singleton.
 
-    `org_identifier: str`
+    `org_identifier: str | None`
     :   The type of the None singleton.
 
-    `project_identifier: str`
+    `project_identifier: str | None`
     :   The type of the None singleton.
 
     `store_type: str`
@@ -819,10 +819,10 @@ Classes
     `name: str`
     :   The type of the None singleton.
 
-    `org_identifier: str`
+    `org_identifier: str | None`
     :   The type of the None singleton.
 
-    `project_identifier: str`
+    `project_identifier: str | None`
     :   The type of the None singleton.
 
     `store_type: str`
@@ -881,10 +881,10 @@ Classes
     `notification_configs: list[dict]`
     :   The type of the None singleton.
 
-    `org_identifier: str`
+    `org_identifier: str | None`
     :   The type of the None singleton.
 
-    `project_identifier: str`
+    `project_identifier: str | None`
     :   The type of the None singleton.
 
     `sso_group_id: str`
@@ -951,10 +951,10 @@ Classes
     `notification_configs: list[dict]`
     :   The type of the None singleton.
 
-    `org_identifier: str`
+    `org_identifier: str | None`
     :   The type of the None singleton.
 
-    `project_identifier: str`
+    `project_identifier: str | None`
     :   The type of the None singleton.
 
     `sso_group_id: str`

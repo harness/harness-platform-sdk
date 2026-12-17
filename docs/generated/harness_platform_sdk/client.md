@@ -8,7 +8,7 @@ error handling, and pagination. Supports both context manager and explicit close
 Classes
 -------
 
-`HarnessClient(config: harness_platform_sdk.config.HarnessConfig | None = None, api_key: str | None = None, account_id: str | None = None, default_org: str | None = None, default_project: str | None = None, base_url: str | None = None)`
+`HarnessClient(config: harness_platform_sdk.config.HarnessConfig | None = None, api_key: str | None = None, account_id: str | None = None, default_org: str | None = None, default_project: str | None = None, base_url: str | None = None, proxy: str | None = None)`
 :   Main SDK client for interacting with Harness APIs.
     
     The client supports keyword argument construction for convenience:
@@ -40,9 +40,11 @@ Classes
         default_org: Default organization for scope resolution.
         default_project: Default project for scope resolution.
         base_url: Base URL for Harness API (used if config not provided).
+        proxy: HTTP/HTTPS proxy URL (overrides config.proxy if provided).
     
     Raises:
         ValueError: If neither config nor (api_key, account_id) provided.
+        FileNotFoundError: If ca_cert or cert_file paths do not exist.
     
     Example:
         Initialize with keyword arguments::
@@ -66,6 +68,18 @@ Classes
     
             with HarnessClient(api_key="key", account_id="acct") as client:
                 orgs = client.organizations.list_organizations()
+    
+        With proxy support::
+    
+            # Via environment variable (HTTPS_PROXY or HTTP_PROXY)
+            client = HarnessClient(api_key="key", account_id="acct")
+    
+            # Via explicit proxy kwarg
+            client = HarnessClient(
+                api_key="key",
+                account_id="acct",
+                proxy="http://user:pass@proxy.corp:8080"
+            )
 
     ### Instance variables
 
@@ -86,6 +100,45 @@ Classes
             ... )
             >>> catalog_api = client.catalog_custom_properties
             >>> catalog_api is not None
+            True
+
+    `code_pull_requests`
+    :   Lazy-loaded CodePullRequestApi instance.
+        
+        Examples:
+            >>> from harness_platform_sdk import HarnessClient
+            >>> client = HarnessClient(
+            ...     api_key="test_key",
+            ...     account_id="test_account"
+            ... )
+            >>> code_pull_requests_api = client.code_pull_requests
+            >>> code_pull_requests_api is not None
+            True
+
+    `code_repos`
+    :   Lazy-loaded CodeRepoApi instance.
+        
+        Examples:
+            >>> from harness_platform_sdk import HarnessClient
+            >>> client = HarnessClient(
+            ...     api_key="test_key",
+            ...     account_id="test_account"
+            ... )
+            >>> code_repos_api = client.code_repos
+            >>> code_repos_api is not None
+            True
+
+    `code_user_groups`
+    :   Lazy-loaded CodeUserGroupApi instance.
+        
+        Examples:
+            >>> from harness_platform_sdk import HarnessClient
+            >>> client = HarnessClient(
+            ...     api_key="test_key",
+            ...     account_id="test_account"
+            ... )
+            >>> code_user_groups_api = client.code_user_groups
+            >>> code_user_groups_api is not None
             True
 
     `connectors`
@@ -125,6 +178,32 @@ Classes
             ... )
             >>> environments_api = client.environments_v2
             >>> environments_api is not None
+            True
+
+    `idp_checks`
+    :   Lazy-loaded IdpCheckApi instance.
+        
+        Examples:
+            >>> from harness_platform_sdk import HarnessClient
+            >>> client = HarnessClient(
+            ...     api_key="test_key",
+            ...     account_id="test_account"
+            ... )
+            >>> idp_checks_api = client.idp_checks
+            >>> idp_checks_api is not None
+            True
+
+    `idp_layouts`
+    :   Lazy-loaded IdpLayoutApi instance.
+        
+        Examples:
+            >>> from harness_platform_sdk import HarnessClient
+            >>> client = HarnessClient(
+            ...     api_key="test_key",
+            ...     account_id="test_account"
+            ... )
+            >>> idp_layouts_api = client.idp_layouts
+            >>> idp_layouts_api is not None
             True
 
     `infrastructures`
@@ -229,6 +308,19 @@ Classes
             ... )
             >>> roles_api = client.roles
             >>> roles_api is not None
+            True
+
+    `scorecards`
+    :   Lazy-loaded ScorecardApi instance.
+        
+        Examples:
+            >>> from harness_platform_sdk import HarnessClient
+            >>> client = HarnessClient(
+            ...     api_key="test_key",
+            ...     account_id="test_account"
+            ... )
+            >>> scorecards_api = client.scorecards
+            >>> scorecards_api is not None
             True
 
     `scores`

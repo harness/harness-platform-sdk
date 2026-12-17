@@ -47,9 +47,8 @@ Classes
     :   Create a new resource_group.
         
         Args:
-            body: ResourceGroupCreateRequest request with required fields.
+            body: ResourceGroupCreateRequest with required fields.
             scope: Scope containing resource scope. If None, uses client default scope.
-            scope: Scope containing org. If None, uses client default scope.
         
         Returns:
             ResourceGroupResponse: The created resource_group.

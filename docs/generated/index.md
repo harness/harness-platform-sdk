@@ -11,6 +11,10 @@ This documentation is auto-generated from the SDK's docstrings.
 - `authz.roles` — Roles API client for Harness SDK.
 - `base_model` — Base model for all Harness SDK domain models.
 - `client` — Harness SDK client — main entry point for API interactions.
+- `code_api.__init__` — Harness Code Module (CODE) API resources.
+- `code_api.code_pull_requests` — CodePullRequests API client for Harness SDK.
+- `code_api.code_repos` — CodeRepos API client for Harness SDK.
+- `code_api.code_user_groups` — CodeUserGroups API client for Harness SDK.
 - `config` — Harness SDK configuration.
 - `exceptions` — Harness SDK exception hierarchy.
 - `iacm_api.__init__` — Infrastructure as Code Module (IACM) API resources.
@@ -20,13 +24,20 @@ This documentation is auto-generated from the SDK's docstrings.
 - `iacm_api.workspace_variables` — WorkspaceVariables API client for Harness SDK.
 - `iacm_api.workspaces` — Workspaces API client for Harness SDK.
 - `idp_api.__init__` — Internal Developer Portal (IDP) API resources.
-- `idp_api.catalog_custom_properties` — Catalogcustompropertiess API client for Harness SDK.
-- `idp_api.entities` — Entitiess API client for Harness SDK.
-- `idp_api.scores` — Scoress API client for Harness SDK.
+- `idp_api.catalog_custom_properties` — CatalogCustomProperties API client for Harness SDK.
+- `idp_api.entities` — Entities API client for Harness SDK.
+- `idp_api.idp_checks` — IdpChecks API client for Harness SDK.
+- `idp_api.idp_layouts` — IdpLayouts API client for Harness SDK.
+- `idp_api.scores` — Scores API client for Harness SDK.
+- `idp_api.scorecards` — Scorecards API client for Harness SDK.
 - `models.authz.__init__` — Harness models for /authz/ resources.
 - `models.authz.resource_groups` — Resource Group resource models for Harness SDK.
 - `models.authz.role_assignments` — Role Assignment resource models for Harness SDK.
 - `models.authz.roles` — Role resource models for Harness SDK.
+- `models.code_api.__init__` — Harness models for /code/api/ resources.
+- `models.code_api.code_pull_requests` — CodePullRequest resource models for Harness SDK.
+- `models.code_api.code_repos` — CodeRepo resource models for Harness SDK.
+- `models.code_api.code_user_groups` — CodeUserGroup resource models for Harness SDK.
 - `models.iacm_api.__init__` — Harness models for /ng/api/ resources.
 - `models.iacm_api.workspace_approvals` — WorkspaceApproval resource models for Harness SDK.
 - `models.iacm_api.workspace_default_pipelines` — WorkspaceDefaultPipeline resource models for Harness SDK.
@@ -36,7 +47,10 @@ This documentation is auto-generated from the SDK's docstrings.
 - `models.idp_api.__init__` — Harness models for /v1/idp_api resources.
 - `models.idp_api.catalog_custom_properties` — CatalogCustomProperty resource models for Harness SDK.
 - `models.idp_api.entities` — Entity resource models for Harness SDK.
+- `models.idp_api.idp_checks` — IdpCheck resource models for Harness SDK.
+- `models.idp_api.idp_layouts` — IdpLayout resource models for Harness SDK.
 - `models.idp_api.scores` — Score resource models for Harness SDK.
+- `models.idp_api.scorecards` — Scorecard resource models for Harness SDK.
 - `models.ng_api.__init__` — Harness models for /ng/api/ resources.
 - `models.ng_api.connectors` — Connector resource models for Harness SDK.
 - `models.ng_api.environments_v2` — EnvironmentV2 resource models for Harness SDK.

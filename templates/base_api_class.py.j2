@@ -10,7 +10,7 @@ import yaml
 
 from collections.abc import Iterator
 
-from harness_platform_sdk.client import HarnessClient
+from harness_platform_sdk.client import HarnessClient, HarnessConfigException
 from harness_platform_sdk.models.{{ ENDPOINT_TARGET | lower }}.{{ ( CLASS_NAME_PREFIX ~ 's' ~ ('_' ~ CLASS_VERSION if CLASS_VERSION else '') ) | lower }} import (
     {{ (CLASS_NAME_PREFIX | title) ~ (CLASS_VERSION|upper if CLASS_VERSION else '') }}CreateRequest,
     {{ (CLASS_NAME_PREFIX | title) ~ (CLASS_VERSION|upper if CLASS_VERSION else '') }}Response,

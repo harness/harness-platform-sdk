@@ -24,6 +24,7 @@ SUITE_CREATE_OBJECT = {{ (CLASS_NAME_PREFIX | title) ~ (CLASS_VERSION|upper if C
     description="Smoke Test Validation - Create",
 )
 OVERRIDE_SCOPES = global_test_scopes
+# OVERRIDE_SCOPES = account_test_scopes
 # OVERRIDE_SCOPES = project_test_scopes
 
 LIST_KWARGS = {}
@@ -38,10 +39,12 @@ for level, test_scope in OVERRIDE_SCOPES.items():
 
     print(f"{SUITE_NAME} -> List")
     for list_resource in [elem for elem in SUITE_TEST_CLASS.list(**LIST_KWARGS,scope=test_scope)]:
+        # client._display_payload(list_resource)
         print(f"\t \t -> : {list_resource.identifier}")
 
     test_create_request = SUITE_CREATE_OBJECT
     validation_object = SUITE_TEST_CLASS.get(identifier=test_create_request.identifier, **GET_KWARGS,scope=test_scope)
+    # client._display_payload(validation_object)
     if validation_object:
         print(f"\t -> Get : {validation_object.identifier}")
         test_create_request.description = "Smoke Test Validation - Update"

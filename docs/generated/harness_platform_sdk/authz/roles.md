@@ -33,7 +33,7 @@ Classes
     :   Check if request bodies should be wrapped.
         
         Returns:
-            bool: True if request bodies need to be wrapped before sending to API.
+            bool: False, as role request bodies do not need wrapping.
 
     `unwrap_key: str`
     :   Get the response unwrap key for role data.
@@ -47,9 +47,8 @@ Classes
     :   Create a new role.
         
         Args:
-            body: RoleCreateRequest request with required fields.
+            body: RoleCreateRequest with required fields.
             scope: Scope containing resource scope. If None, uses client default scope.
-            scope: Scope containing org. If None, uses client default scope.
         
         Returns:
             RoleResponse: The created role.

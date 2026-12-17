@@ -8,7 +8,8 @@ scope management, pagination, and retry handling.
 
 from .authz import *
 from .client import HarnessClient
-from .config import HarnessConfig
+from .code_api import *
+from .config import HarnessConfig, HarnessConfigException
 from .exceptions import ApiError, AuthError, HarnessSdkError, ScopeNotSetError
 from .iacm_api import *
 from .idp_api import *
@@ -22,6 +23,7 @@ __version__ = "1.0.0"
 __all__ = [
     "HarnessClient",
     "HarnessConfig",
+    "HarnessConfigException",
     "Scope",
     "HarnessSdkError",
     "ScopeNotSetError",
@@ -53,4 +55,11 @@ __all__ = [
     "CatalogCustomPropertyApi",
     "EntityApi",
     "ScoreApi",
+    "IdpCheckApi",
+    "IdpLayoutApi",
+    "ScorecardApi",
+    # Harness Code
+    "CodeRepoApi",
+    "CodeUserGroupApi",
+    "CodePullRequestApi",
 ]

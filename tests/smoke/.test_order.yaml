@@ -26,6 +26,12 @@ tier_3:
   - workspace_variables
   - entities
   - scores
+  - scorecards
   - catalog_custom_properties
+  - idp_checks
+  - idp_layouts
+  - code_repos
+  - code_user_groups
 tier_manual: []
+  # - code_pull_requests # Requires an active PR Change
   # - workspace_approvals # Requires a RUNNING pipeline with an approval

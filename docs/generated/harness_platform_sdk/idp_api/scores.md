@@ -1,8 +1,8 @@
 Module harness_platform_sdk.idp_api.scores
 ==========================================
-Scoress API client for Harness SDK.
+Scores API client for Harness SDK.
 
-Provides CRUD operations for scores resources.
+Provides query and calculation operations for scorecard scores.
 
 Classes
 -------
@@ -98,18 +98,18 @@ Classes
             ApiError: For non-2xx responses.
 
     `recalibrate(self, identifier: str, kind: str, scorecard_identifier: str, scope: Scope | None = None) ‑> harness_platform_sdk.models.idp_api.scores.ScoreSummaryResponse`
-    :   API for Recalibrating the score for scorecard of entity.
+    :   Recalibrate the score for a scorecard on an entity.
+        
+        Triggers a recalculation of the specified scorecard against the entity.
         
         Args:
-            body: Request body.
-            dry_run: If True, perform a dry run without persisting changes.
             identifier: Entity identifier.
             kind: Entity kind.
-            scorecard_identifier: Scorecard Identifer.
-            scope: Entity Scope . If None, uses client default scope.
+            scorecard_identifier: Scorecard identifier to recalibrate.
+            scope: Entity scope. If None, uses client default scope.
         
         Returns:
-            ScoreResponse: The requested scores.
+            ScoreSummaryResponse: Updated scorecard summary after recalibration.
         
         Raises:
             ScopeNotSetError: If scope cannot be resolved.

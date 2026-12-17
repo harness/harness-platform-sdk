@@ -41,6 +41,7 @@ dev = [
     "isort==8.0.1",
     "mypy==1.20.2",
     "ruff>=0.16",
+    "types-PyYAML==6.0.12.20261206",
 ]
 publish = [
     "build>=1.0.0",
@@ -76,9 +77,9 @@ markers = [
 doctest_optionflags = "NORMALIZE_WHITESPACE ELLIPSIS"
 
 [tool.coverage.run]
-source = ["src/harness_platform_sdk"]
+source = ["harness_platform_sdk"]
 omit = [
-    "src/harness_platform_sdk/models/*",
+    "harness_platform_sdk/models/*",
     "*/tests/*",
 ]
 
@@ -125,6 +126,7 @@ module = [
     "harness_platform_sdk.template_api.*",
     "harness_platform_sdk.iacm_api.*",
     "harness_platform_sdk.idp_api.*",
+    "harness_platform_sdk.code_api.*",
 ]
 ignore_errors = true
 

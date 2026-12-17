@@ -221,7 +221,6 @@ class PipelinesV0Api:
         Args:
             body: PipelineV0CreateRequest request with required fields.
             scope: Scope containing resource scope. If None, uses client default scope.
-            scope: Scope containing org. If None, uses client default scope.
 
         Returns:
             PipelineV0Response: The created pipeline.
@@ -322,3 +321,70 @@ class PipelinesV0Api:
             identifier=identifier,
         )
         return self._client._delete(url, params=self.default_params, response_model=None)
+
+    def execute(self, body: PipelineV0CreateRequest, scope: Scope | None = None) -> str:
+        """Execute a pipeline.
+
+        Args:
+            body: PipelineV0CreateRequest request with required fields.
+            scope: Scope containing resource scope. If None, uses client default scope.
+
+        Returns:
+            str: The created pipeline execution id.
+
+        Raises:
+            ScopeNotSetError: If scope cannot be resolved.
+            ApiError: For non-2xx responses.
+        """
+        self.resolved_scope = scope
+        url = self._client._build_url(
+            "{root_api_path}/execute/{identifier}",
+            self.resolved_scope,
+            root_api_path="/pipeline/api/pipeline",
+            identifier=body.identifier,
+        )
+        wrapped_body = self._wrapped_body(body=body)
+        response = self._client._post(
+            url,
+            params=self.default_params,
+            body=wrapped_body,
+            body_is_yaml=True,
+            response_model=None,
+        )
+
+        try:
+            return response["data"]["planExecution"]["uuid"]
+        except KeyError as err:
+            self.logger.error("Something serious went wrong with this request to execute")
+            raise Exception from err
+
+    def execution_details(self, plan_execution_id: str, scope: Scope | None = None) -> dict:
+        """Get pipeline execution details.
+
+        Args:
+            plan_execution_id: PipelineV0CreateRequest request with required fields.
+            scope: Scope containing resource scope. If None, uses client default scope.
+
+        Returns:
+            Str: The created pipeline execution id.
+
+        Raises:
+            ScopeNotSetError: If scope cannot be resolved.
+            ApiError: For non-2xx responses.
+        """
+        self.resolved_scope = scope
+        url = self._client._build_url(
+            "{root_api_path}/execution/v2/{identifier}",
+            self.resolved_scope,
+            root_api_path=self.root_api_path,
+            identifier=plan_execution_id,
+        )
+        response = self._client._get(url, params=self.default_params, response_model=None)
+
+        try:
+            return response["data"]["pipelineExecutionSummary"]
+        except KeyError as err:
+            self.logger.error(
+                "Something serious went wrong with this request to get execution details"
+            )
+            raise Exception from err

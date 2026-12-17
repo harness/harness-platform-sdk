@@ -1,8 +1,8 @@
 Module harness_platform_sdk.idp_api.catalog_custom_properties
 =============================================================
-Catalogcustompropertiess API client for Harness SDK.
+Catalog Custom Properties API client for Harness SDK.
 
-Provides CRUD operations for catalog_custom_properties resources.
+Provides CRUD operations for catalog custom property resources.
 
 Classes
 -------
@@ -50,28 +50,26 @@ Classes
     ### Methods
 
     `create(self, body: CatalogCustomPropertyCreateRequest, dry_run: bool | None = False, scope: Scope | None = None) ‑> harness_platform_sdk.models.idp_api.catalog_custom_properties.CatalogCustomPropertyResponse`
-    :   Create a new catalog_custom_properties.
+    :   Create a new catalog custom property for an entity.
         
         Args:
-            dry_run: Parameter.
-            body: CatalogCustomPropertyCreateRequest request with required fields.
+            body: CatalogCustomPropertyCreateRequest with required fields.
+            dry_run: If True, perform a dry run without persisting changes.
             scope: Scope containing resource scope. If None, uses client default scope.
-            scope: Scope containing org. If None, uses client default scope.
         
         Returns:
-            CatalogCustomPropertyResponse: The created catalog_custom_properties.
+            CatalogCustomPropertyResponse: The created property (returns input body).
         
         Raises:
             ScopeNotSetError: If scope cannot be resolved.
             ApiError: For non-2xx responses.
 
     `delete(self, body: CatalogCustomPropertyCreateRequest, dry_run: bool | None = False, scope: Scope | None = None) ‑> dict | None`
-    :   Delete a catalog_custom_properties.
+    :   Delete a catalog custom property from an entity.
         
         Args:
-            body: Parameter.
-            dry_run: Parameter.
-            identifier: catalog_custom_properties identifier.
+            body: CatalogCustomPropertyCreateRequest with entity/property identifiers.
+            dry_run: If True, perform a dry run without persisting changes.
             scope: Scope containing resource scope. If None, uses client default scope.
         
         Returns:
@@ -82,7 +80,7 @@ Classes
             ApiError: For non-2xx responses.
 
     `generate_entity_ref(self, identifier: str, kind: str, **kwargs)`
-    :   Process payload to create Entity Reference ID.
+    :   Generate a fully qualified entity reference in format 'kind:scope/identifier'.
 
     `get_by_entity(self, identifier: str, kind: str, scope: Scope | None = None, **kwargs) ‑> harness_platform_sdk.models.idp_api.catalog_custom_properties.CatalogCustomPropertyResponseByEntity`
     :   Get entities by custom_property in the specified organization.

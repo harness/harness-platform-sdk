@@ -100,7 +100,7 @@ run = [
 
 [tasks."tests:cov"]
 description = "Run the test suite with coverage report"
-run = "pytest --cov=src/harness_platform_sdk --cov-report=term-missing tests/"
+run = "pytest --cov=harness_platform_sdk --cov-report=term-missing tests/"
 
 [tasks."tests:watch"]
 description = "Run tests in watch mode (re-runs on file changes)"

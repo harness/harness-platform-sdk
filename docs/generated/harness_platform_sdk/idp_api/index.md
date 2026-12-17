@@ -9,6 +9,9 @@ Sub-modules
 -----------
 * harness_platform_sdk.idp_api.catalog_custom_properties
 * harness_platform_sdk.idp_api.entities
+* harness_platform_sdk.idp_api.idp_checks
+* harness_platform_sdk.idp_api.idp_layouts
+* harness_platform_sdk.idp_api.scorecards
 * harness_platform_sdk.idp_api.scores
 
 Classes
@@ -57,28 +60,26 @@ Classes
     ### Methods
 
     `create(self, body: CatalogCustomPropertyCreateRequest, dry_run: bool | None = False, scope: Scope | None = None) ‑> harness_platform_sdk.models.idp_api.catalog_custom_properties.CatalogCustomPropertyResponse`
-    :   Create a new catalog_custom_properties.
+    :   Create a new catalog custom property for an entity.
         
         Args:
-            dry_run: Parameter.
-            body: CatalogCustomPropertyCreateRequest request with required fields.
+            body: CatalogCustomPropertyCreateRequest with required fields.
+            dry_run: If True, perform a dry run without persisting changes.
             scope: Scope containing resource scope. If None, uses client default scope.
-            scope: Scope containing org. If None, uses client default scope.
         
         Returns:
-            CatalogCustomPropertyResponse: The created catalog_custom_properties.
+            CatalogCustomPropertyResponse: The created property (returns input body).
         
         Raises:
             ScopeNotSetError: If scope cannot be resolved.
             ApiError: For non-2xx responses.
 
     `delete(self, body: CatalogCustomPropertyCreateRequest, dry_run: bool | None = False, scope: Scope | None = None) ‑> dict | None`
-    :   Delete a catalog_custom_properties.
+    :   Delete a catalog custom property from an entity.
         
         Args:
-            body: Parameter.
-            dry_run: Parameter.
-            identifier: catalog_custom_properties identifier.
+            body: CatalogCustomPropertyCreateRequest with entity/property identifiers.
+            dry_run: If True, perform a dry run without persisting changes.
             scope: Scope containing resource scope. If None, uses client default scope.
         
         Returns:
@@ -89,7 +90,7 @@ Classes
             ApiError: For non-2xx responses.
 
     `generate_entity_ref(self, identifier: str, kind: str, **kwargs)`
-    :   Process payload to create Entity Reference ID.
+    :   Generate a fully qualified entity reference in format 'kind:scope/identifier'.
 
     `get_by_entity(self, identifier: str, kind: str, scope: Scope | None = None, **kwargs) ‑> harness_platform_sdk.models.idp_api.catalog_custom_properties.CatalogCustomPropertyResponseByEntity`
     :   Get entities by custom_property in the specified organization.
@@ -136,7 +137,7 @@ Classes
             ApiError: For non-2xx responses.
 
 `EntityApi(client: HarnessClient)`
-:   API client for entitiess operations.
+:   API client for entity operations.
     
     Initialize EntityApi with HarnessClient.
     
@@ -178,26 +179,25 @@ Classes
     ### Methods
 
     `create(self, body: EntityCreateRequest, scope: Scope | None = None) ‑> harness_platform_sdk.models.idp_api.entities.EntityResponse`
-    :   Create a new entitiess.
+    :   Create a new entity.
         
         Args:
-            body: EntityCreateRequest request with required fields.
+            body: EntityCreateRequest with required fields.
             scope: Scope containing resource scope. If None, uses client default scope.
-            scope: Scope containing org. If None, uses client default scope.
         
         Returns:
-            EntityResponse: The created entitiess.
+            EntityResponse: The created entity.
         
         Raises:
             ScopeNotSetError: If scope cannot be resolved.
             ApiError: For non-2xx responses.
 
     `delete(self, identifier: str, kind: str, scope: Scope | None = None) ‑> dict | None`
-    :   Delete a entitiess.
+    :   Delete an entity.
         
         Args:
-            kind: Parameter.
-            identifier: entitiess identifier.
+            identifier: Entity identifier.
+            kind: Entity kind.
             scope: Scope containing resource scope. If None, uses client default scope.
         
         Returns:
@@ -208,22 +208,22 @@ Classes
             ApiError: For non-2xx responses.
 
     `get(self, identifier: str, kind: str, scope: Scope | None = None) ‑> harness_platform_sdk.models.idp_api.entities.EntityResponse`
-    :   Get a single entitiess by ID.
+    :   Get a single entity by ID and kind.
         
         Args:
-            kind: Parameter.
-            identifier: Entities identifier.
+            identifier: Entity identifier.
+            kind: Entity kind.
             scope: Scope containing resource scope. If None, uses client default scope.
         
         Returns:
-            EntityResponse: The requested entitiess.
+            EntityResponse: The requested entity.
         
         Raises:
             ScopeNotSetError: If scope cannot be resolved.
             ApiError: For non-2xx responses.
 
     `list(self, scope: Scope | None = None, recursive=False, **kwargs) ‑> Iterator[harness_platform_sdk.models.idp_api.entities.EntityResponse]`
-    :   List entitiesss in the specified organization.
+    :   List entities in the specified organization.
         
         Args:
             scope: Scope containing org. If None, uses client default scope.
@@ -231,23 +231,225 @@ Classes
             **kwargs: Additional query parameters (e.g., searchTerm).
         
         Yields:
-            EntityResponse: Individual entitiess items across all pages.
+            EntityResponse: Individual entity items across all pages.
         
         Raises:
             ScopeNotSetError: If scope cannot be resolved.
 
     `update(self, identifier: str, kind: str, body: EntityCreateRequest, scope: Scope | None = None) ‑> harness_platform_sdk.models.idp_api.entities.EntityResponse`
-    :   Update an existing entitiess.
+    :   Update an existing entity.
         
         Args:
-            identifier: Parameter.
-            kind: Parameter.
-            identifier: entitiess identifier.
-            body: EntityCreateRequest request with updated fields.
+            identifier: Entity identifier.
+            kind: Entity kind.
+            body: EntityCreateRequest with updated fields.
             scope: Scope containing resource scope. If None, uses client default scope.
         
         Returns:
-            EntityResponse: The updated entitiess.
+            EntityResponse: The updated entity.
+        
+        Raises:
+            ScopeNotSetError: If scope cannot be resolved.
+            ApiError: For non-2xx responses.
+
+`IdpCheckApi(client: HarnessClient)`
+:   API client for checks operations.
+    
+    Initialize ChecksApi with HarnessClient.
+    
+    Args:
+        client: HarnessClient instance for making requests.
+
+    ### Instance variables
+
+    `default_params`
+    :   Get the Default Request Parameters configuration.
+
+    `resolved_scope`
+    :   Get the Resolved Scope configuration.
+
+    `root_api_path: str`
+    :   Return the root API path for checks.
+
+    `should_wrap: bool`
+    :   Return whether response should be wrapped.
+
+    `unwrap_key: str`
+    :   Return the unwrap key for the response.
+
+    `wrap_key: str`
+    :   Return the wrap key for the response.
+
+    ### Methods
+
+    `create(self, body: IdpCheckCreateRequest, scope: Scope | None = None) ‑> harness_platform_sdk.models.idp_api.idp_checks.IdpCheckResponse`
+    :   Create a new checks.
+        
+        Args:
+            body: IdpCheckCreateRequest request with required fields.
+            scope: Scope containing resource scope. If None, uses client default scope.
+            scope: Scope containing org. If None, uses client default scope.
+        
+        Returns:
+            IdpCheckResponse: The created checks.
+        
+        Raises:
+            ScopeNotSetError: If scope cannot be resolved.
+            ApiError: For non-2xx responses.
+
+    `delete(self, identifier: str, force_delete: bool | None = False, scope: Scope | None = None) ‑> dict | None`
+    :   Delete a checks.
+        
+        Args:
+            identifier: checks identifier.
+            force_delete: Whether to force delete the checks.
+            scope: Scope containing resource scope. If None, uses client default scope.
+        
+        Returns:
+            dict | None: Response data (typically empty for DELETE).
+        
+        Raises:
+            ScopeNotSetError: If scope cannot be resolved.
+            ApiError: For non-2xx responses.
+
+    `get(self, identifier: str, custom_check: bool | None = True, scope: Scope | None = None) ‑> harness_platform_sdk.models.idp_api.idp_checks.IdpCheckResponse`
+    :   Get a single checks by ID.
+        
+        Args:
+            identifier: Check identifier.
+            custom_check: Whether to retrieve custom checks.
+            scope: Scope containing resource scope. If None, uses client default scope.
+        
+        Returns:
+            IdpCheckResponse: The requested checks.
+        
+        Raises:
+            ScopeNotSetError: If scope cannot be resolved.
+            ApiError: For non-2xx responses.
+
+    `list(self, scope: Scope | None = None, **kwargs) ‑> Iterator[harness_platform_sdk.models.idp_api.idp_checks.IdpCheckResponse]`
+    :   List checkss in the specified organization.
+        
+        Args:
+            scope: Scope containing org. If None, uses client default scope.
+            **kwargs: Additional query parameters (e.g., searchTerm).
+        
+        Yields:
+            IdpCheckResponse: Individual checks items across all pages.
+        
+        Raises:
+            ScopeNotSetError: If scope cannot be resolved.
+
+    `update(self, identifier: str, body: IdpCheckCreateRequest, scope: Scope | None = None) ‑> harness_platform_sdk.models.idp_api.idp_checks.IdpCheckResponse`
+    :   Update an existing checks.
+        
+        Args:
+            identifier: checks identifier.
+            body: IdpCheckCreateRequest request with updated fields.
+            scope: Scope containing resource scope. If None, uses client default scope.
+        
+        Returns:
+            IdpCheckResponse: The updated checks.
+        
+        Raises:
+            ScopeNotSetError: If scope cannot be resolved.
+            ApiError: For non-2xx responses.
+
+`IdpLayoutApi(client: HarnessClient)`
+:   API client for idp_layouts operations.
+    
+    Initialize IdpLayoutApi with HarnessClient.
+    
+    Args:
+        client: HarnessClient instance for making requests.
+
+    ### Instance variables
+
+    `default_params`
+    :   Get the Default Request Parameters configuration.
+
+    `resolved_scope`
+    :   Get the Resolved Scope configuration.
+
+    `root_api_path: str`
+    :   Return the root API path for idp_layouts.
+
+    `should_wrap: bool`
+    :   Return whether response should be wrapped.
+
+    `unwrap_key: str`
+    :   Return the unwrap key for the response.
+
+    `wrap_key: str`
+    :   Return the wrap key for the response.
+
+    ### Methods
+
+    `create(self, body: IdpLayoutCreateRequest, scope: Scope | None = None) ‑> harness_platform_sdk.models.idp_api.idp_layouts.IdpLayoutResponse`
+    :   Create a new idp_layouts.
+        
+        Args:
+            body: IdpLayoutCreateRequest request with required fields.
+            scope: Scope containing resource scope. If None, uses client default scope.
+            scope: Scope containing org. If None, uses client default scope.
+        
+        Returns:
+            IdpLayoutResponse: The created idp_layouts.
+        
+        Raises:
+            ScopeNotSetError: If scope cannot be resolved.
+            ApiError: For non-2xx responses.
+
+    `delete(self, body: IdpLayoutCreateRequest, scope: Scope | None = None) ‑> dict | None`
+    :   Delete a idp_layouts.
+        
+        Args:
+            body: IdpLayoutCreateRequest request with updated fields.
+            scope: Scope containing resource scope. If None, uses client default scope.
+        
+        Returns:
+            dict | None: Response data (typically empty for DELETE).
+        
+        Raises:
+            ScopeNotSetError: If scope cannot be resolved.
+            ApiError: For non-2xx responses.
+
+    `get(self, identifier: str, scope: Scope | None = None) ‑> harness_platform_sdk.models.idp_api.idp_layouts.IdpLayoutResponse`
+    :   Get a single idp_layouts by ID.
+        
+        Args:
+            identifier: Idplayout identifier.
+            scope: Scope containing resource scope. If None, uses client default scope.
+        
+        Returns:
+            IdpLayoutResponse: The requested idp_layouts.
+        
+        Raises:
+            ScopeNotSetError: If scope cannot be resolved.
+            ApiError: For non-2xx responses.
+
+    `list(self, scope: Scope | None = None, **kwargs) ‑> Iterator[harness_platform_sdk.models.idp_api.idp_layouts.IdpLayoutResponse]`
+    :   List idp_layoutss in the specified organization.
+        
+        Args:
+            scope: Scope containing org. If None, uses client default scope.
+            **kwargs: Additional query parameters (e.g., searchTerm).
+        
+        Yields:
+            IdpLayoutResponse: Individual idp_layouts items across all pages.
+        
+        Raises:
+            ScopeNotSetError: If scope cannot be resolved.
+
+    `update(self, body: IdpLayoutCreateRequest, scope: Scope | None = None) ‑> harness_platform_sdk.models.idp_api.idp_layouts.IdpLayoutResponse`
+    :   Update an existing idp_layouts.
+        
+        Args:
+            body: IdpLayoutCreateRequest request with updated fields.
+            scope: Scope containing resource scope. If None, uses client default scope.
+        
+        Returns:
+            IdpLayoutResponse: The updated idp_layouts.
         
         Raises:
             ScopeNotSetError: If scope cannot be resolved.
@@ -344,18 +546,119 @@ Classes
             ApiError: For non-2xx responses.
 
     `recalibrate(self, identifier: str, kind: str, scorecard_identifier: str, scope: Scope | None = None) ‑> harness_platform_sdk.models.idp_api.scores.ScoreSummaryResponse`
-    :   API for Recalibrating the score for scorecard of entity.
+    :   Recalibrate the score for a scorecard on an entity.
+        
+        Triggers a recalculation of the specified scorecard against the entity.
         
         Args:
-            body: Request body.
-            dry_run: If True, perform a dry run without persisting changes.
             identifier: Entity identifier.
             kind: Entity kind.
-            scorecard_identifier: Scorecard Identifer.
-            scope: Entity Scope . If None, uses client default scope.
+            scorecard_identifier: Scorecard identifier to recalibrate.
+            scope: Entity scope. If None, uses client default scope.
         
         Returns:
-            ScoreResponse: The requested scores.
+            ScoreSummaryResponse: Updated scorecard summary after recalibration.
+        
+        Raises:
+            ScopeNotSetError: If scope cannot be resolved.
+            ApiError: For non-2xx responses.
+
+`ScorecardApi(client: HarnessClient)`
+:   API client for scorecards operations.
+    
+    Initialize ScorecardApi with HarnessClient.
+    
+    Args:
+        client: HarnessClient instance for making requests.
+
+    ### Instance variables
+
+    `default_params`
+    :   Get the Default Request Parameters configuration.
+
+    `resolved_scope`
+    :   Get the Resolved Scope configuration.
+
+    `root_api_path: str`
+    :   Return the root API path for scorecards.
+
+    `should_wrap: bool`
+    :   Return whether response should be wrapped.
+
+    `unwrap_key: str`
+    :   Return the unwrap key for the response.
+
+    `wrap_key: str`
+    :   Return the wrap key for the response.
+
+    ### Methods
+
+    `create(self, body: ScorecardCreateRequest, scope: Scope | None = None) ‑> harness_platform_sdk.models.idp_api.scorecards.ScorecardResponse`
+    :   Create a new scorecards.
+        
+        Args:
+            body: ScorecardCreateRequest request with required fields.
+            scope: Scope containing resource scope. If None, uses client default scope.
+            scope: Scope containing org. If None, uses client default scope.
+        
+        Returns:
+            ScorecardResponse: The created scorecards.
+        
+        Raises:
+            ScopeNotSetError: If scope cannot be resolved.
+            ApiError: For non-2xx responses.
+
+    `delete(self, identifier: str, scope: Scope | None = None) ‑> dict | None`
+    :   Delete a scorecards.
+        
+        Args:
+            identifier: scorecards identifier.
+            scope: Scope containing resource scope. If None, uses client default scope.
+        
+        Returns:
+            dict | None: Response data (typically empty for DELETE).
+        
+        Raises:
+            ScopeNotSetError: If scope cannot be resolved.
+            ApiError: For non-2xx responses.
+
+    `get(self, identifier: str, scope: Scope | None = None) ‑> harness_platform_sdk.models.idp_api.scorecards.ScorecardResponse`
+    :   Get a single scorecards by ID.
+        
+        Args:
+            identifier: Scorecard identifier.
+            scope: Scope containing resource scope. If None, uses client default scope.
+        
+        Returns:
+            ScorecardResponse: The requested scorecards.
+        
+        Raises:
+            ScopeNotSetError: If scope cannot be resolved.
+            ApiError: For non-2xx responses.
+
+    `list(self, scope: Scope | None = None, **kwargs) ‑> Iterator[harness_platform_sdk.models.idp_api.scorecards.ScorecardResponse]`
+    :   List scorecardss in the specified organization.
+        
+        Args:
+            scope: Scope containing org. If None, uses client default scope.
+            **kwargs: Additional query parameters (e.g., searchTerm).
+        
+        Yields:
+            ScorecardResponse: Individual scorecards items across all pages.
+        
+        Raises:
+            ScopeNotSetError: If scope cannot be resolved.
+
+    `update(self, identifier: str, body: ScorecardCreateRequest, scope: Scope | None = None) ‑> harness_platform_sdk.models.idp_api.scorecards.ScorecardResponse`
+    :   Update an existing scorecards.
+        
+        Args:
+            identifier: scorecards identifier.
+            body: ScorecardCreateRequest request with updated fields.
+            scope: Scope containing resource scope. If None, uses client default scope.
+        
+        Returns:
+            ScorecardResponse: The updated scorecards.
         
         Raises:
             ScopeNotSetError: If scope cannot be resolved.

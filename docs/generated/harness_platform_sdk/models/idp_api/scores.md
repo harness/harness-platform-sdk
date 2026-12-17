@@ -33,10 +33,10 @@ Classes
     `kind: str`
     :   The type of the None singleton.
 
-    `org_identifier: str`
+    `org_identifier: str | None`
     :   The type of the None singleton.
 
-    `project_identifier: str`
+    `project_identifier: str | None`
     :   The type of the None singleton.
 
 `ScoreResponse(**data: Any)`
@@ -67,13 +67,13 @@ Classes
     `kind: str`
     :   The type of the None singleton.
 
-    `org_identifier: str`
+    `org_identifier: str | None`
     :   The type of the None singleton.
 
     `overall_score: int`
     :   The type of the None singleton.
 
-    `project_identifier: str`
+    `project_identifier: str | None`
     :   The type of the None singleton.
 
     `scorecard_scores: list[dict] | None`
@@ -113,10 +113,10 @@ Classes
     `kind: str`
     :   The type of the None singleton.
 
-    `org_identifier: str`
+    `org_identifier: str | None`
     :   The type of the None singleton.
 
-    `project_identifier: str`
+    `project_identifier: str | None`
     :   The type of the None singleton.
 
     `recalibrate_info: dict | None`

@@ -64,7 +64,7 @@ Classes
             ScopeNotSetError: If scope cannot be resolved.
             ApiError: For non-2xx responses.
 
-    `delete(self, identifier: str, workspace_identifier: str, kind: WorkspaceVariableKind, scope: Scope | None = None) ‑> dict | None`
+    `delete(self, identifier: str, workspace_identifier: str, kind: WorkspaceVariableKind | str, scope: Scope | None = None) ‑> dict | None`
     :   Delete a workspacevariabless.
         
         Args:
@@ -80,7 +80,7 @@ Classes
             ScopeNotSetError: If scope cannot be resolved.
             ApiError: For non-2xx responses.
 
-    `get(self, identifier: str, workspace_identifier: str, kind: WorkspaceVariableKind, scope: Scope | None = None) ‑> harness_platform_sdk.models.iacm_api.workspace_variables.WorkspaceVariableResponse`
+    `get(self, identifier: str, workspace_identifier: str, kind: WorkspaceVariableKind | str, scope: Scope | None = None) ‑> harness_platform_sdk.models.iacm_api.workspace_variables.WorkspaceVariableResponse`
     :   Get a single workspacevariabless by ID.
         
         Args:

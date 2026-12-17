@@ -362,3 +362,32 @@ resource "harness_platform_idp_scorecard" "default_idp_scorecard" {
     custom     = true
   }
 }
+
+resource "harness_platform_repo" "default_hcr_repo" {
+  for_each = {
+    for scope in [
+      {
+        name : "account",
+        org : null,
+        project : null
+      },
+      {
+        name : "org",
+        org : harness_platform_organization.core.id,
+        project : null
+      },
+      {
+        name : "project",
+        org : harness_platform_organization.core.id,
+        project : harness_platform_project.core.id
+      }
+    ] : scope.name => scope
+  }
+  identifier     = "default_hcr_repo"
+  org_id         = each.value.org
+  project_id     = each.value.project
+  description    = "Baseline Sample Repository"
+  default_branch = "main"
+
+  readme = true
+}

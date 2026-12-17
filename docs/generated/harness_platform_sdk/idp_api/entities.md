@@ -1,14 +1,14 @@
 Module harness_platform_sdk.idp_api.entities
 ============================================
-Entitiess API client for Harness SDK.
+Entities API client for Harness SDK.
 
-Provides CRUD operations for entitiess resources.
+Provides CRUD operations for entity resources.
 
 Classes
 -------
 
 `EntityApi(client: HarnessClient)`
-:   API client for entitiess operations.
+:   API client for entity operations.
     
     Initialize EntityApi with HarnessClient.
     
@@ -50,26 +50,25 @@ Classes
     ### Methods
 
     `create(self, body: EntityCreateRequest, scope: Scope | None = None) ‑> harness_platform_sdk.models.idp_api.entities.EntityResponse`
-    :   Create a new entitiess.
+    :   Create a new entity.
         
         Args:
-            body: EntityCreateRequest request with required fields.
+            body: EntityCreateRequest with required fields.
             scope: Scope containing resource scope. If None, uses client default scope.
-            scope: Scope containing org. If None, uses client default scope.
         
         Returns:
-            EntityResponse: The created entitiess.
+            EntityResponse: The created entity.
         
         Raises:
             ScopeNotSetError: If scope cannot be resolved.
             ApiError: For non-2xx responses.
 
     `delete(self, identifier: str, kind: str, scope: Scope | None = None) ‑> dict | None`
-    :   Delete a entitiess.
+    :   Delete an entity.
         
         Args:
-            kind: Parameter.
-            identifier: entitiess identifier.
+            identifier: Entity identifier.
+            kind: Entity kind.
             scope: Scope containing resource scope. If None, uses client default scope.
         
         Returns:
@@ -80,22 +79,22 @@ Classes
             ApiError: For non-2xx responses.
 
     `get(self, identifier: str, kind: str, scope: Scope | None = None) ‑> harness_platform_sdk.models.idp_api.entities.EntityResponse`
-    :   Get a single entitiess by ID.
+    :   Get a single entity by ID and kind.
         
         Args:
-            kind: Parameter.
-            identifier: Entities identifier.
+            identifier: Entity identifier.
+            kind: Entity kind.
             scope: Scope containing resource scope. If None, uses client default scope.
         
         Returns:
-            EntityResponse: The requested entitiess.
+            EntityResponse: The requested entity.
         
         Raises:
             ScopeNotSetError: If scope cannot be resolved.
             ApiError: For non-2xx responses.
 
     `list(self, scope: Scope | None = None, recursive=False, **kwargs) ‑> Iterator[harness_platform_sdk.models.idp_api.entities.EntityResponse]`
-    :   List entitiesss in the specified organization.
+    :   List entities in the specified organization.
         
         Args:
             scope: Scope containing org. If None, uses client default scope.
@@ -103,23 +102,22 @@ Classes
             **kwargs: Additional query parameters (e.g., searchTerm).
         
         Yields:
-            EntityResponse: Individual entitiess items across all pages.
+            EntityResponse: Individual entity items across all pages.
         
         Raises:
             ScopeNotSetError: If scope cannot be resolved.
 
     `update(self, identifier: str, kind: str, body: EntityCreateRequest, scope: Scope | None = None) ‑> harness_platform_sdk.models.idp_api.entities.EntityResponse`
-    :   Update an existing entitiess.
+    :   Update an existing entity.
         
         Args:
-            identifier: Parameter.
-            kind: Parameter.
-            identifier: entitiess identifier.
-            body: EntityCreateRequest request with updated fields.
+            identifier: Entity identifier.
+            kind: Entity kind.
+            body: EntityCreateRequest with updated fields.
             scope: Scope containing resource scope. If None, uses client default scope.
         
         Returns:
-            EntityResponse: The updated entitiess.
+            EntityResponse: The updated entity.
         
         Raises:
             ScopeNotSetError: If scope cannot be resolved.

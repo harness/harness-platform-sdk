@@ -39,6 +39,7 @@ from harness_platform_sdk.models.pipeline_api import *
 from harness_platform_sdk.models.template_api import *
 from harness_platform_sdk.models.iacm_api import *
 from harness_platform_sdk.models.idp_api import *
+from harness_platform_sdk.models.code_api import *
 
 
 def create_argument_parser():
@@ -179,6 +180,8 @@ def main():
       "global_catalog_entity": "default_idp_catalog_entity",
       "global_idp_scorecard_check": "default_idp_scorecard_check",
       "global_idp_scorecard": "default_idp_scorecard",
+      "global_default_usergroup": "PLATFORM_SDK_FIXTURES",
+      "global_default_repository": "default_hcr_repo",
   }
 
   with HarnessClient(config) as client:
@@ -190,6 +193,9 @@ def main():
         "account": Scope(account_id=config.account_id),
         "organization": Scope(account_id=config.account_id, org=fixture_scope["global_org_id"]),
         "project": client._default_scope
+    }
+    fixture_scope["account_test_scopes"] = {
+        "account": Scope(account_id=config.account_id),
     }
     fixture_scope["project_test_scopes"] = {
         "project": client._default_scope

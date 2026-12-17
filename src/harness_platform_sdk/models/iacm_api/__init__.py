@@ -1,6 +1,6 @@
-"""Harness models for /ng/api/ resources.
+"""Harness models for /iacm/ resources.
 
-Domain-specific request and response models for P2 and P1 managers.
+Domain-specific request and response models for IACM classes
 """
 
 from .workspace_approvals import (

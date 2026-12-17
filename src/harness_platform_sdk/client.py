@@ -20,7 +20,7 @@ import yaml
 from tenacity import retry, stop_after_attempt, wait_exponential
 
 from .base_model import HarnessModel
-from .config import HarnessConfig
+from .config import HarnessConfig, HarnessConfigException
 from .exceptions import ApiError, AuthError, ScopeNotSetError
 from .pagination import PaginationStyle
 from .scope import Scope
@@ -275,6 +275,7 @@ class HarnessClient:
             headers={
                 "x-api-key": self._config.api_key,
                 "x-account-id": self._config.account_id,
+                "Harness-Account": self._config.account_id,
                 "Content-Type": "application/json",
             },
         )
@@ -1050,6 +1051,10 @@ class HarnessClient:
                     data = response
                     if "data" in response:
                         data = response.get("data")
+                    if "response" in response:
+                        # Some Apis might return 'response' instead of 'data'.
+                        # if so, then we need to unwrap that.
+                        data = response.get("response")
                     if isinstance(data, dict) and "content" in data:
                         # Nested structure: response.data.content
                         items = data.get("content", [])
@@ -1621,6 +1626,66 @@ class HarnessClient:
         return self._scores
 
     @property
+    def scorecards(self):
+        """Lazy-loaded ScorecardApi instance.
+
+        Examples:
+            >>> from harness_platform_sdk import HarnessClient
+            >>> client = HarnessClient(
+            ...     api_key="test_key",
+            ...     account_id="test_account"
+            ... )
+            >>> scorecards_api = client.scorecards
+            >>> scorecards_api is not None
+            True
+        """
+        if not hasattr(self, "_scorecards"):
+            from harness_platform_sdk.idp_api.scorecards import ScorecardApi
+
+            self._scorecards = ScorecardApi(self)
+        return self._scorecards
+
+    @property
+    def idp_checks(self):
+        """Lazy-loaded IdpCheckApi instance.
+
+        Examples:
+            >>> from harness_platform_sdk import HarnessClient
+            >>> client = HarnessClient(
+            ...     api_key="test_key",
+            ...     account_id="test_account"
+            ... )
+            >>> idp_checks_api = client.idp_checks
+            >>> idp_checks_api is not None
+            True
+        """
+        if not hasattr(self, "_idp_checks"):
+            from harness_platform_sdk.idp_api.idp_checks import IdpCheckApi
+
+            self._idp_checks = IdpCheckApi(self)
+        return self._idp_checks
+
+    @property
+    def idp_layouts(self):
+        """Lazy-loaded IdpLayoutApi instance.
+
+        Examples:
+            >>> from harness_platform_sdk import HarnessClient
+            >>> client = HarnessClient(
+            ...     api_key="test_key",
+            ...     account_id="test_account"
+            ... )
+            >>> idp_layouts_api = client.idp_layouts
+            >>> idp_layouts_api is not None
+            True
+        """
+        if not hasattr(self, "_idp_layouts"):
+            from harness_platform_sdk.idp_api.idp_layouts import IdpLayoutApi
+
+            self._idp_layouts = IdpLayoutApi(self)
+        return self._idp_layouts
+
+    @property
     def variables(self):
         """Lazy-loaded VariablesApi instance.
 
@@ -1659,3 +1724,63 @@ class HarnessClient:
 
             self._service_overrides = ServiceOverridesApi(self)
         return self._service_overrides
+
+    @property
+    def code_repos(self):
+        """Lazy-loaded CodeRepoApi instance.
+
+        Examples:
+            >>> from harness_platform_sdk import HarnessClient
+            >>> client = HarnessClient(
+            ...     api_key="test_key",
+            ...     account_id="test_account"
+            ... )
+            >>> code_repos_api = client.code_repos
+            >>> code_repos_api is not None
+            True
+        """
+        if not hasattr(self, "_code_repos"):
+            from harness_platform_sdk.code_api.code_repos import CodeRepoApi
+
+            self._code_repos = CodeRepoApi(self)
+        return self._code_repos
+
+    @property
+    def code_user_groups(self):
+        """Lazy-loaded CodeUserGroupApi instance.
+
+        Examples:
+            >>> from harness_platform_sdk import HarnessClient
+            >>> client = HarnessClient(
+            ...     api_key="test_key",
+            ...     account_id="test_account"
+            ... )
+            >>> code_user_groups_api = client.code_user_groups
+            >>> code_user_groups_api is not None
+            True
+        """
+        if not hasattr(self, "_code_user_groups"):
+            from harness_platform_sdk.code_api.code_user_groups import CodeUserGroupApi
+
+            self._code_user_groups = CodeUserGroupApi(self)
+        return self._code_user_groups
+
+    @property
+    def code_pull_requests(self):
+        """Lazy-loaded CodePullRequestApi instance.
+
+        Examples:
+            >>> from harness_platform_sdk import HarnessClient
+            >>> client = HarnessClient(
+            ...     api_key="test_key",
+            ...     account_id="test_account"
+            ... )
+            >>> code_pull_requests_api = client.code_pull_requests
+            >>> code_pull_requests_api is not None
+            True
+        """
+        if not hasattr(self, "_code_pull_requests"):
+            from harness_platform_sdk.code_api.code_pull_requests import CodePullRequestApi
+
+            self._code_pull_requests = CodePullRequestApi(self)
+        return self._code_pull_requests

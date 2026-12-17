@@ -20,6 +20,9 @@ Classes
     `default_params`
     :   Get the Default Request Parameters configuration.
 
+    `pipeline_identifier`
+    :   Get the Defined Pipeline Identifier for this resource.
+
     `resolved_scope`
     :   Get the Resolved Scope configuration.
 

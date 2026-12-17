@@ -47,9 +47,8 @@ Classes
     :   Create a new role_assignment.
         
         Args:
-            body: RoleAssignmentCreateRequest request with required fields.
+            body: RoleAssignmentCreateRequest with required fields.
             scope: Scope containing resource scope. If None, uses client default scope.
-            scope: Scope containing org. If None, uses client default scope.
         
         Returns:
             RoleAssignmentResponse: The created role_assignment.

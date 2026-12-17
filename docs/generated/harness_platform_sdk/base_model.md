@@ -33,6 +33,12 @@ Classes
     * harness_platform_sdk.models.authz.role_assignments.RoleAssignmentResponse
     * harness_platform_sdk.models.authz.roles.RoleCreateRequest
     * harness_platform_sdk.models.authz.roles.RoleResponse
+    * harness_platform_sdk.models.code_api.code_pull_requests.CodePullRequestCreateRequest
+    * harness_platform_sdk.models.code_api.code_pull_requests.CodePullRequestResponse
+    * harness_platform_sdk.models.code_api.code_repos.CodeRepoCreateRequest
+    * harness_platform_sdk.models.code_api.code_repos.CodeRepoResponse
+    * harness_platform_sdk.models.code_api.code_user_groups.CodeUserGroupCreateRequest
+    * harness_platform_sdk.models.code_api.code_user_groups.CodeUserGroupResponse
     * harness_platform_sdk.models.iacm_api.workspace_approvals.WorkspaceApprovalCreateRequest
     * harness_platform_sdk.models.iacm_api.workspace_approvals.WorkspaceApprovalListResponse
     * harness_platform_sdk.models.iacm_api.workspace_approvals.WorkspaceApprovalResponse
@@ -47,6 +53,10 @@ Classes
     * harness_platform_sdk.models.idp_api.catalog_custom_properties.CatalogCustomPropertyResponseByEntity
     * harness_platform_sdk.models.idp_api.entities.EntityCreateRequest
     * harness_platform_sdk.models.idp_api.entities.EntityResponse
+    * harness_platform_sdk.models.idp_api.idp_checks.IdpCheckResponse
+    * harness_platform_sdk.models.idp_api.idp_layouts.IdpLayoutCreateRequest
+    * harness_platform_sdk.models.idp_api.idp_layouts.IdpLayoutResponse
+    * harness_platform_sdk.models.idp_api.scorecards.ScorecardResponseBase
     * harness_platform_sdk.models.idp_api.scores.ScoreCreateRequest
     * harness_platform_sdk.models.idp_api.scores.ScoreResponse
     * harness_platform_sdk.models.idp_api.scores.ScoreSummaryResponse

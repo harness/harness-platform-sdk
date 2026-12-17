@@ -55,7 +55,6 @@ Classes
         Args:
             body: PipelineV0CreateRequest request with required fields.
             scope: Scope containing resource scope. If None, uses client default scope.
-            scope: Scope containing org. If None, uses client default scope.
         
         Returns:
             PipelineV0Response: The created pipeline.
@@ -73,6 +72,34 @@ Classes
         
         Returns:
             dict | None: Response data (typically empty for DELETE).
+        
+        Raises:
+            ScopeNotSetError: If scope cannot be resolved.
+            ApiError: For non-2xx responses.
+
+    `execute(self, body: PipelineV0CreateRequest, scope: Scope | None = None) ‑> str`
+    :   Execute a pipeline.
+        
+        Args:
+            body: PipelineV0CreateRequest request with required fields.
+            scope: Scope containing resource scope. If None, uses client default scope.
+        
+        Returns:
+            str: The created pipeline execution id.
+        
+        Raises:
+            ScopeNotSetError: If scope cannot be resolved.
+            ApiError: For non-2xx responses.
+
+    `execution_details(self, plan_execution_id: str, scope: Scope | None = None) ‑> dict`
+    :   Get pipeline execution details.
+        
+        Args:
+            plan_execution_id: PipelineV0CreateRequest request with required fields.
+            scope: Scope containing resource scope. If None, uses client default scope.
+        
+        Returns:
+            Str: The created pipeline execution id.
         
         Raises:
             ScopeNotSetError: If scope cannot be resolved.

@@ -5,8 +5,10 @@ API keys and credentials are never exposed in __repr__ or error messages.
 """
 
 from os import environ
+from typing import Any, List
 from urllib.parse import urlsplit
 
+import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -30,6 +32,18 @@ def _ca_cert_from_env() -> str | None:
     Priority: REQUESTS_CA_BUNDLE > SSL_CERT_FILE
     """
     return environ.get("REQUESTS_CA_BUNDLE") or None
+
+
+class HarnessConfigException(Exception):
+    """Custom error handler for configuration exceptions.
+
+    Example:
+        >>> try:
+        ...     raise HarnessConfigException("Missing required API key")
+        ... except HarnessConfigException as e:
+        ...     print(f"Error: {e}")
+        Error: Missing required API key
+    """
 
 
 class HarnessConfig(BaseModel):
@@ -109,3 +123,70 @@ class HarnessConfig(BaseModel):
                         existing[field] = value
 
         return [merged[k] for k in order]
+
+    def load_yaml(self, file_path: str) -> Any:
+        """Load and parse YAML file."""
+        with open(file_path, mode="r", encoding="utf-8") as stream:
+            return yaml.safe_load(stream)
+
+    def validate_env_has_value(self, key_name: str) -> bool:
+        """Validate and return boolean if ENV has actual value.
+
+        Args:
+            key_name: Environment variable name (for error message context)
+
+        Returns:
+            bool: True if key has a valid value, False if key is unset or null
+        """
+        if environ.get(key_name, False):
+            val = environ.get(key_name, "").strip()
+            if val and val.lower() not in ("null", "none"):
+                return True
+        return False
+
+    def validate_boolean(self, key_name: str, key_value: str) -> bool:
+        """Validate and convert string to boolean.
+
+        Args:
+            key_name: Environment variable name (for error message context)
+            key_value: String value to validate ("true" or "false", case-insensitive)
+
+        Returns:
+            bool: True if value is "true", False if value is "false"
+
+        Raises:
+            HarnessConfigException: If value is neither "true" nor "false"
+
+        Example:
+            >>> config = HarnessConfig.__new__(HarnessConfig)
+            >>> config.validate_boolean("PLUGIN_DEBUG_MODE", "true")
+            True
+            >>> config.validate_boolean("PLUGIN_DEBUG_MODE", "false")
+            False
+            >>> config.validate_boolean("PLUGIN_DEBUG_MODE", "TRUE")
+            True
+        """
+        if key_value.lower() == "true":
+            return True
+        if key_value.lower() == "false":
+            return False
+        raise HarnessConfigException(
+            f"The ENV '{key_name}' must be one of either 'true' or 'false'. Invalid value of '{key_value}'"
+        )
+
+    def validate_manadatory_envs(self, mandatory_envs: List[str]) -> None:
+        """Validate that all mandatory environment variables are set.
+
+        Args:
+            mandatory_envs: List of environment variable names to check
+
+        Raises:
+            HarnessConfigException: If any environment variable is missing or empty
+        """
+        missing_envs = []
+        for check_env in mandatory_envs:
+            found_env = environ.get(check_env, "")
+            if not found_env:
+                missing_envs.append(check_env)
+        if len(missing_envs) > 0:
+            raise KeyError(missing_envs)
