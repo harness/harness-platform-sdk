@@ -5,6 +5,48 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-17
+
+### Added
+
+- **Harness Code API** — New `code_api` module for Harness Code resources
+  - Added `CodeRepoApi`, `CodeUserGroupApi`, and `CodePullRequestApi` in `src/harness_platform_sdk/code_api/`
+  - Added matching request and response models in `src/harness_platform_sdk/models/code_api/`
+  - Added `code_repos`, `code_user_groups`, and `code_pull_requests` lazy-loaded properties to `HarnessClient`
+  - Exported the new Code API classes from `harness_platform_sdk`
+
+- **IDP Scorecards, Checks, and Layouts** — Additional Internal Developer Portal APIs
+  - Added `ScorecardApi`, `IdpCheckApi`, and `IdpLayoutApi` in `src/harness_platform_sdk/idp_api/`
+  - Added matching models in `src/harness_platform_sdk/models/idp_api/`
+  - Added `scorecards`, `idp_checks`, and `idp_layouts` lazy-loaded properties to `HarnessClient`
+
+- **Pipeline Execution** — Run pipelines and read execution status
+  - Added `execute()` to `PipelinesV0Api` returning the plan execution id
+  - Added `execution_details()` to `PipelinesV0Api` returning the pipeline execution summary
+
+- **Config Helpers** — Environment and YAML validation helpers on `HarnessConfig`
+  - Added `HarnessConfigException` and exported it from `harness_platform_sdk`
+  - Added `load_yaml()`, `validate_env_has_value()`, `validate_boolean()`, and `validate_manadatory_envs()` to `HarnessConfig`
+
+- **Tests and Fixtures** — Coverage for the new APIs
+  - Added smoke tests for `code_repos`, `code_user_groups`, `code_pull_requests`, `idp_checks`, `idp_layouts`, and `scorecards`
+  - Added unit tests under `tests/unit_tests/code_api/` and IDP layouts and scorecards coverage tests
+  - Added `harness_platform_repo` fixture at account, organization, and project scope in `tests/fixtures/terraform/main.tf`
+  - Added `account_test_scopes` and the `global_default_usergroup` and `global_default_repository` fixture keys to `scripts/run_smoke_tests.py`
+
+- **Documentation** — Generated docs for the Code API, IDP Scorecards, Checks, and Layouts
+
+### Updated
+
+- **Client Requests** — Added the `Harness-Account` header to all requests
+- **Client Pagination** — Unwraps list results returned under `response` as well as `data`
+- **Dependencies** — Added `types-PyYAML` to the dev dependencies
+- **Coverage Configuration** — Coverage source now uses the `harness_platform_sdk` package name in `pyproject.toml` and `mise.toml`
+- **Type Checking** — Added `harness_platform_sdk.code_api.*` to the mypy `ignore_errors` modules
+- **Smoke Test Ordering** — Added `scorecards`, `idp_checks`, `idp_layouts`, `code_repos`, and `code_user_groups` to `tier_3` in `tests/smoke/.test_order.yaml`
+- **Templates** — Updated `templates/base_api_class.py.j2` and `templates/base_smoke_test.py.j2`
+- **Docstrings** — Removed a duplicate `scope` argument from `PipelinesV0Api.create()` and corrected the IACM models module description
+
 ## [1.2.0] - 2026-12-07
 
 ### Added

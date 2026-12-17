@@ -44,6 +44,7 @@ pip install harness-platform-sdk
   - Timeout, retry settings
   - SSL verification control
   - Proxy, custom CA certificate, and client certificate (mTLS) settings
+  - Environment and YAML validation helpers (`HarnessConfigException`)
 
 - **`Scope`** — Request context model
   - Frozen Pydantic model
@@ -67,7 +68,8 @@ The SDK includes typed API wrappers for Harness platform resources across multip
 - **Pipeline:** Pipelines (v0), Input Sets (v0), Triggers (v0), Templates (v0)
 - **Authorization:** Roles, Resource Groups, Role Assignments
 - **Infrastructure as Code:** Workspaces, Workspace Approvals, Workspace States, Workspace Variables, Workspace Default Pipelines
-- **Internal Developer Portal:** Entities, Catalog Custom Properties, Scores
+- **Internal Developer Portal:** Entities, Catalog Custom Properties, Scores, Scorecards, Checks, Layouts
+- **Harness Code:** Repositories, User Groups, Pull Requests
 
 ### Design Principles
 
@@ -220,8 +222,8 @@ Tests are executed in tiers defined by `.test_order.yaml`. Each tier waits for p
 - **tier_0**: Organizations (foundation layer)
 - **tier_1**: Projects
 - **tier_2**: User Groups, Variables, Pipelines, Secrets, Services, Connectors, Environments, Resource Groups, Roles, Role Assignments
-- **tier_3**: Input Sets, Infrastructures, Templates, Triggers, Workspaces, Workspace States, Workspace Variables, Entities, Scores, Catalog Properties
-- **tier_manual**: Tests requiring manual setup (e.g., Workspace Approvals with running pipelines)
+- **tier_3**: Input Sets, Infrastructures, Templates, Triggers, Workspaces, Workspace States, Workspace Variables, Entities, Scores, Scorecards, Catalog Properties, IDP Checks, IDP Layouts, Code Repos, Code User Groups
+- **tier_manual**: Tests requiring manual setup (e.g., Workspace Approvals with running pipelines, Code Pull Requests with an active PR)
 
 ### Terraform Fixtures
 
@@ -240,7 +242,7 @@ See [Terraform Fixtures](tests/fixtures/terraform/README.md) for fixture structu
 
 ## Version
 
-- **Current:** 1.2.0
+- **Current:** 1.3.0
 - **Stability:** Production-ready (v1.0.0+ release)
 
 ## License
