@@ -21,7 +21,7 @@ from tenacity import retry, stop_after_attempt, wait_exponential
 
 from .base_model import HarnessModel
 from .config import HarnessConfig, HarnessConfigException
-from .exceptions import ApiError, AuthError, ScopeNotSetError
+from .exceptions import ApiError, AuthError, HarnessSdkError, ScopeNotSetError
 from .pagination import PaginationStyle
 from .scope import Scope
 
@@ -567,6 +567,16 @@ class HarnessClient:
                     # ... If there is a code in the payload, then we will check if it matches this type
                     if "code" in response_payload and response_payload["code"] in [
                         "RESOURCE_NOT_FOUND_EXCEPTION"
+                    ]:
+                        # 2026-04-22
+                        # NOTE: If we get this response on a POST or PUT, we need to raise an exception
+                        if response.request.method in ["POST", "PUT", "PATCH"]:
+                            raise ApiError(status_code, body, headers, response_payload)
+                        return False
+                if "status" in response_payload and response_payload["status"] in ["ERROR"]:
+                    # ... If there is a code in the payload, then we will check if it matches this type
+                    if "code" in response_payload and response_payload["code"] in [
+                        "INVALID_ARGUMENT"
                     ]:
                         # 2026-04-22
                         # NOTE: If we get this response on a POST or PUT, we need to raise an exception
@@ -1724,6 +1734,66 @@ class HarnessClient:
 
             self._service_overrides = ServiceOverridesApi(self)
         return self._service_overrides
+
+    @property
+    def service_accounts(self):
+        """Lazy-loaded ServiceAccountsApi instance.
+
+        Examples:
+            >>> from harness_platform_sdk import HarnessClient
+            >>> client = HarnessClient(
+            ...     api_key="test_key",
+            ...     account_id="test_account"
+            ... )
+            >>> service_accounts_api = client.service_accounts
+            >>> service_accounts_api is not None
+            True
+        """
+        if not hasattr(self, "_service_accounts"):
+            from harness_platform_sdk.ng_api.service_accounts import ServiceAccountsApi
+
+            self._service_accounts = ServiceAccountsApi(self)
+        return self._service_accounts
+
+    @property
+    def api_keys(self):
+        """Lazy-loaded ApiKeysApi instance.
+
+        Examples:
+            >>> from harness_platform_sdk import HarnessClient
+            >>> client = HarnessClient(
+            ...     api_key="test_key",
+            ...     account_id="test_account"
+            ... )
+            >>> api_keys_api = client.api_keys
+            >>> api_keys_api is not None
+            True
+        """
+        if not hasattr(self, "_api_keys"):
+            from harness_platform_sdk.ng_api.api_keys import ApiKeysApi
+
+            self._api_keys = ApiKeysApi(self)
+        return self._api_keys
+
+    @property
+    def api_tokens(self):
+        """Lazy-loaded ApiTokensApi instance.
+
+        Examples:
+            >>> from harness_platform_sdk import HarnessClient
+            >>> client = HarnessClient(
+            ...     api_key="test_key",
+            ...     account_id="test_account"
+            ... )
+            >>> api_tokens_api = client.api_tokens
+            >>> api_tokens_api is not None
+            True
+        """
+        if not hasattr(self, "_api_tokens"):
+            from harness_platform_sdk.ng_api.api_tokens import ApiTokensApi
+
+            self._api_tokens = ApiTokensApi(self)
+        return self._api_tokens
 
     @property
     def code_repos(self):

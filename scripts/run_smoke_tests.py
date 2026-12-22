@@ -31,6 +31,8 @@ from os import environ
 from pathlib import Path
 import argparse
 import yaml
+from datetime import datetime, timezone
+from dateutil.relativedelta import relativedelta
 
 from harness_platform_sdk import HarnessClient, HarnessConfig, Scope, ApiError
 from harness_platform_sdk.models.ng_api import *
@@ -182,6 +184,8 @@ def main():
       "global_idp_scorecard": "default_idp_scorecard",
       "global_default_usergroup": "PLATFORM_SDK_FIXTURES",
       "global_default_repository": "default_hcr_repo",
+      "global_default_service_account": "default_sdk_service_account",
+      "global_default_api_key": "default_sdk_api_key",
   }
 
   with HarnessClient(config) as client:

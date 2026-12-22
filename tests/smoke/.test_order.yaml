@@ -11,6 +11,9 @@ tier_2:
   - secrets
   - services
   - service_overrides
+  - service_accounts
+  - api_keys
+  - api_tokens
   - connectors
   - environments_v2
   - resource_groups

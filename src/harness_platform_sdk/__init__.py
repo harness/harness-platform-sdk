@@ -45,6 +45,9 @@ __all__ = [
     "TemplatesV0Api",
     "VariablesApi",
     "ServiceOverridesApi",
+    "ServiceAccountsApi",
+    "ApiKeysApi",
+    "ApiTokensApi",
     # Infrastructure as Code
     "WorkspacesApi",
     "WorkspaceApprovalsApi",

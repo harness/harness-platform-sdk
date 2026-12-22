@@ -365,23 +365,7 @@ resource "harness_platform_idp_scorecard" "default_idp_scorecard" {
 
 resource "harness_platform_repo" "default_hcr_repo" {
   for_each = {
-    for scope in [
-      {
-        name : "account",
-        org : null,
-        project : null
-      },
-      {
-        name : "org",
-        org : harness_platform_organization.core.id,
-        project : null
-      },
-      {
-        name : "project",
-        org : harness_platform_organization.core.id,
-        project : harness_platform_project.core.id
-      }
-    ] : scope.name => scope
+    for scope in local.hierarchy_scoping : scope.name => scope
   }
   identifier     = "default_hcr_repo"
   org_id         = each.value.org
@@ -390,4 +374,55 @@ resource "harness_platform_repo" "default_hcr_repo" {
   default_branch = "main"
 
   readme = true
+}
+
+resource "harness_platform_service_account" "sdk_service_account" {
+  depends_on = [
+    harness_time_sleep.tier_1
+  ]
+  for_each = {
+    for scope in local.hierarchy_scoping : scope.name => scope
+  }
+  identifier  = "default_sdk_service_account"
+  name        = "default_sdk_service_account"
+  email       = "sdkr@service.harness.io"
+  description = "Baseline Sample SDK Service Account"
+  account_id  = data.harness_platform_current_account.this.account_id
+  org_id      = each.value.org
+  project_id  = each.value.project
+}
+
+resource "harness_platform_apikey" "sdk_api_key" {
+  depends_on = [
+    harness_time_sleep.tier_2
+  ]
+  for_each = {
+    for scope in local.hierarchy_scoping : scope.name => scope
+  }
+  identifier                   = "default_sdk_api_key"
+  name                         = "default_sdk_api_key"
+  parent_id                    = harness_platform_service_account.sdk_service_account[each.value.name].id
+  account_id                   = data.harness_platform_current_account.this.account_id
+  org_id                       = each.value.org
+  project_id                   = each.value.project
+  apikey_type                  = "SERVICE_ACCOUNT"
+  default_time_to_expire_token = 2592000000
+}
+
+resource "harness_platform_token" "sdk_token" {
+  depends_on = [
+    harness_time_sleep.tier_3
+  ]
+  for_each = {
+    for scope in local.hierarchy_scoping : scope.name => scope
+  }
+  identifier  = "default_sdk_token"
+  name        = "default_sdk_token"
+  parent_id   = harness_platform_apikey.sdk_api_key[each.value.name].parent_id
+  apikey_type = harness_platform_apikey.sdk_api_key[each.value.name].apikey_type
+  apikey_id   = harness_platform_apikey.sdk_api_key[each.value.name].id
+  account_id  = data.harness_platform_current_account.this.account_id
+  org_id      = each.value.org
+  project_id  = each.value.project
+  valid_to    = "4102380000000" // December 31, 2099
 }

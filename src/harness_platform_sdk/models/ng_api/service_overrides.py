@@ -43,8 +43,12 @@ class ServiceOverrideCreateRequest(HarnessModel):
 
     org_identifier: str | None = Field(default=None, alias="orgIdentifier")
     project_identifier: str | None = Field(default=None, alias="projectIdentifier")
-    environment_ref: str | None = Field(default=None, alias="environmentRef")
-    service_ref: str | None = Field(default=None, alias="serviceRef")
+    environment_identifier: str | None = Field(
+        default=None, alias=AliasChoices("environmentRef", "environment_ref")
+    )
+    service_identifier: str | None = Field(
+        default=None, alias=AliasChoices("serviceRef", "service_ref")
+    )
     infra_identifier: str | None = Field(default=None, alias="infraIdentifier")
     override_type: str | None = None
     application_settings: dict | None = Field(default={}, alias="applicationSettings")
