@@ -5,6 +5,30 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.0] - 2026-12-22
+
+### Added
+
+- **Service Accounts, API Keys, and API Tokens** — Access management APIs for the Next-Gen module
+  - Added `ServiceAccountsApi`, `ApiKeysApi`, and `ApiTokensApi` in `src/harness_platform_sdk/ng_api/`
+  - Added matching models in `src/harness_platform_sdk/models/ng_api/` along with raw payload fixtures for API tokens
+  - Added `service_accounts`, `api_keys`, and `api_tokens` lazy-loaded properties to `HarnessClient`
+  - Exported `ServiceAccountsApi`, `ApiKeysApi`, and `ApiTokensApi` from `harness_platform_sdk`
+
+- **Tests and Fixtures** — Coverage for the new APIs
+  - Added smoke tests for `service_accounts`, `api_keys`, and `api_tokens`
+  - Added unit tests for `service_accounts`, `api_keys`, `api_tokens`, and `service_overrides`
+  - Added `harness_platform_service_account`, `harness_platform_apikey`, and `harness_platform_token` fixtures in `tests/fixtures/terraform/main.tf`
+  - Added `hierarchy_scoping` local for account, organization, and project scope fixtures in `tests/fixtures/terraform/locals.tf`
+  - Added `global_default_service_account` and `global_default_api_key` fixture keys to `scripts/run_smoke_tests.py`
+
+### Updated
+
+- **Client Error Handling** — Raises `ApiError` on POST, PUT, and PATCH responses with `status` of `ERROR` and `code` of `INVALID_ARGUMENT`
+- **Service Overrides** — Renamed `ServiceOverrideCreateRequest` fields `environment_ref` and `service_ref` to `environment_identifier` and `service_identifier`, still accepting `environmentRef`/`environment_ref` and `serviceRef`/`service_ref` as input
+- **Dependencies** — Added `python-dateutil` to the dev dependencies
+- **Smoke Test Ordering** — Added `service_accounts`, `api_keys`, and `api_tokens` to `tier_2` in `tests/smoke/.test_order.yaml`
+
 ## [1.3.0] - 2026-12-17
 
 ### Added
