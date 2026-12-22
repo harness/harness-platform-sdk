@@ -242,7 +242,7 @@ See [Terraform Fixtures](tests/fixtures/terraform/README.md) for fixture structu
 
 ## Version
 
-- **Current:** 1.4.0
+- **Current:** 1.4.1
 - **Stability:** Production-ready (v1.0.0+ release)
 
 ## License

@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.4.1] - 2026-12-22
+
+### Updated
+
+- **API Token Models** — Removed duplicate field and class definitions from `src/harness_platform_sdk/models/ng_api/api_tokens.py`
+  - Removed the token validity fields duplicated on `ApiTokenCreateBaseRequest`, now inherited from `ApiTokenBaseModel` where `valid_from` and `valid_to` are optional
+  - Removed the duplicate `ApiTokenCreatePgpRequest` class definition and its SSH key fields
+
+### Removed
+
+- **API Token Raw Payload Fixtures** — Removed `api_tokens_create_raw_payload.json` and `api_tokens_response_raw_payload.json` from `src/harness_platform_sdk/models/ng_api/`
+
 ## [1.4.0] - 2026-12-22
 
 ### Added
