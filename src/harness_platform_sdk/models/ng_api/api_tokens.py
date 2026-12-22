@@ -118,16 +118,6 @@ class ApiTokenCreateBaseRequest(ApiTokenBaseModel):
     """ApiToken base creation request model."""
 
     #####
-    # Token state / validity
-    #####
-    content: str | None = None
-    valid: bool | None = None
-    valid_from: int = Field(alias="validFrom")
-    valid_to: int = Field(alias="validTo")
-    scheduled_expire_time: int | None = Field(default=None, alias="scheduledExpireTime")
-    revocation_reason: str | None = Field(default=None, alias="revocationReason")
-    token_mode: str | None = Field(default=None, alias="tokenMode")
-    #####
     # Scoped resource properties
     #####
     scoped_resource_metadata: ScopedResourceMetadata | None = Field(
@@ -173,21 +163,6 @@ class ApiTokenCreatePgpRequest(ApiTokenBaseModel):
     pgp_parent_key_id: str | None = Field(default=None, alias="pgpParentKeyId")
     pgp_primary_identity: PgpIdentity | None = Field(default=None, alias="pgpPrimaryIdentity")
     pgp_primary_user_id: str | None = Field(default=None, alias="pgpPrimaryPgpId")
-    #####
-    # SSH key properties
-    #####
-    ssh_key_content: str | None = Field(default=None, alias="sshKeyContent")
-    ssh_key_usage: list[str] | None = Field(default=None, alias="sshKeyUsage")
-
-
-class ApiTokenCreatePgpRequest(ApiTokenBaseModel):
-    """ApiToken user creation request model."""
-
-    #####
-    # SSH key properties
-    #####
-    ssh_key_content: str | None = Field(default=None, alias="sshKeyContent")
-    ssh_key_usage: list[str] | None = Field(default=None, alias="sshKeyUsage")
 
 
 class ApiTokenCreateSshRequest(ApiTokenBaseModel):
