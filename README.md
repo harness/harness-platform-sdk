@@ -64,7 +64,7 @@ pip install harness-platform-sdk
 
 The SDK includes typed API wrappers for Harness platform resources across multiple domains:
 
-- **Next-Gen (Core):** Organizations, Projects, Services, Service Overrides, Connectors, Secrets, Infrastructures, Variables, User Groups, Environments V2, Service Accounts, API Keys, API Tokens
+- **Next-Gen (Core):** Organizations, Projects, Services, Service Overrides, Connectors, Secrets, Infrastructures, Variables, User Groups, Environments V2, Service Accounts, API Keys, API Tokens, Licensed Modules
 - **Pipeline:** Pipelines (v0), Input Sets (v0), Triggers (v0), Templates (v0)
 - **Authorization:** Roles, Resource Groups, Role Assignments
 - **Infrastructure as Code:** Workspaces, Workspace Approvals, Workspace States, Workspace Variables, Workspace Default Pipelines
@@ -220,7 +220,7 @@ python scripts/run_smoke_tests.py --cleanup --unit-cleanup
 Tests are executed in tiers defined by `.test_order.yaml`. Each tier waits for prior tiers to complete, ensuring dependencies are satisfied:
 
 - **tier_0**: Organizations (foundation layer)
-- **tier_1**: Projects
+- **tier_1**: Projects, Licensed Modules
 - **tier_2**: User Groups, Variables, Pipelines, Secrets, Services, Service Accounts, API Keys, API Tokens, Connectors, Environments, Resource Groups, Roles, Role Assignments
 - **tier_3**: Input Sets, Infrastructures, Templates, Triggers, Workspaces, Workspace States, Workspace Variables, Entities, Scores, Scorecards, Catalog Properties, IDP Checks, IDP Layouts, Code Repos, Code User Groups
 - **tier_manual**: Tests requiring manual setup (e.g., Workspace Approvals with running pipelines, Code Pull Requests with an active PR)
@@ -242,7 +242,7 @@ See [Terraform Fixtures](tests/fixtures/terraform/README.md) for fixture structu
 
 ## Version
 
-- **Current:** 1.4.1
+- **Current:** 1.5.0
 - **Stability:** Production-ready (v1.0.0+ release)
 
 ## License

@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.5.0] - 2026-12-23
+
+### Added
+
+- **Licensed Modules** — Lookup of the modules licensed for an account
+  - Added `LicensedModulesApi` in `src/harness_platform_sdk/ng_api/licensed_modules.py` with `list()` and `is_licensed()`
+  - Added `LicensedModulesResponse` in `src/harness_platform_sdk/models/ng_api/licensed_modules.py`
+  - Added `licensed_modules` lazy-loaded property to `HarnessClient`
+  - Exported `LicensedModulesApi` from `harness_platform_sdk`
+  - Added smoke test for `licensed_modules` in `tests/smoke/licensed_modules.py`
+
+### Updated
+
+- **Code Generation Templates** — Added property docstrings to `templates/base_api_class.py.j2` and moved the module docstring summary onto the opening quote line in `templates/base_api_class.py.j2` and `templates/base_api_model.py.j2`
+- **Smoke Test Ordering** — Added `licensed_modules` to `tier_1` in `tests/smoke/.test_order.yaml`
+
 ## [1.4.1] - 2026-12-22
 
 ### Updated
