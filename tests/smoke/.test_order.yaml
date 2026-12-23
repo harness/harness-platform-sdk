@@ -4,6 +4,7 @@ tier_0:
   - organizations
 tier_1:
   - projects
+  - licensed_modules
 tier_2:
   - user_groups
   - variables

@@ -1796,6 +1796,26 @@ class HarnessClient:
         return self._api_tokens
 
     @property
+    def licensed_modules(self):
+        """Lazy-loaded LicensedModulesApi instance.
+
+        Examples:
+            >>> from harness_platform_sdk import HarnessClient
+            >>> client = HarnessClient(
+            ...     api_key="test_key",
+            ...     account_id="test_account"
+            ... )
+            >>> licensed_modules_api = client.licensed_modules
+            >>> licensed_modules_api is not None
+            True
+        """
+        if not hasattr(self, "_licensed_modules"):
+            from harness_platform_sdk.ng_api.licensed_modules import LicensedModulesApi
+
+            self._licensed_modules = LicensedModulesApi(self)
+        return self._licensed_modules
+
+    @property
     def code_repos(self):
         """Lazy-loaded CodeRepoApi instance.
 

@@ -17,6 +17,7 @@ from .infrastructures import (
     InfrastructureCreateRequest,
     InfrastructureResponse,
 )
+from .licensed_modules import LicensedModulesResponse
 from .organizations import (
     OrganizationCreateRequest,
     OrganizationResponse,
@@ -66,4 +67,5 @@ __all__ = [
     "ServiceAccountCreateRequest",
     "ServiceAccountResponse",
     "ServiceAccountListResponse",
+    "LicensedModulesResponse",
 ]

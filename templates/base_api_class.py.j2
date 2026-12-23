@@ -1,5 +1,4 @@
-"""
-{{ CLASS_NAME_PREFIX | title }}s{{ (CLASS_VERSION|upper) if CLASS_VERSION else '' }} API client for Harness SDK.
+"""{{ CLASS_NAME_PREFIX | title }}s{{ (CLASS_VERSION|upper) if CLASS_VERSION else '' }} API client for Harness SDK.
 
 Provides CRUD operations for {{ ( CLASS_NAME_PREFIX ~ 's' ~ ('_' ~ CLASS_VERSION if CLASS_VERSION else '') ) | lower }} resources.
 """
@@ -32,28 +31,49 @@ class {{ CLASS_NAME_PREFIX | title }}s{{ (CLASS_VERSION|upper) if CLASS_VERSION 
 
     @property
     def root_api_path(self) -> str:
+        """Get the root API path for infrastructure endpoints.
+
+        Returns:
+            str: The base API path for infrastructure operations.
+        """
         return "{{ ROOT_API_PATH }}"
 
     @property
     def wrap_key(self) -> str:
+        """Get the wrap key for infrastructure request bodies.
+
+        Returns:
+            str: The key used to wrap infrastructure data in API requests.
+        """
         return "{{ UNWRAP_KEY | lower }}"
 
     @property
     def unwrap_key(self) -> str:
+        """Get the response unwrap key for infrastructure data.
+
+        Returns:
+            str: The key used to extract infrastructure data from API responses.
+        """
         return "{{ UNWRAP_KEY | lower }}"
 
     @property
     def should_wrap(self) -> bool:
+        """Check if request bodies should be wrapped.
+
+        Returns:
+            bool: True if request bodies need to be wrapped before sending to API.
+        """
         return {{ SHOULD_WRAP }}
 
     @property
     def default_params(self):
-        """Get the Default Request Parameters configuration"""
+        """Get the Default Request Parameters configuration."""
         return getattr(self, '_default_params', None)
 
     @default_params.setter
     def default_params(self, resolved: Scope) -> dict:
-        """ Resolve Scope Variables and Set Default Params
+        """Resolve Scope Variables and Set Default Params.
+
         Args:
             scope: Call-time scope (takes precedence).
 
@@ -84,12 +104,13 @@ class {{ CLASS_NAME_PREFIX | title }}s{{ (CLASS_VERSION|upper) if CLASS_VERSION 
 
     @property
     def resolved_scope(self):
-        """Get the Resolved Scope configuration"""
+        """Get the Resolved Scope configuration."""
         return getattr(self, '_resolved_scope', None)
 
     @resolved_scope.setter
     def resolved_scope(self, scope: Scope) -> str:
-        """ Resolve Scope Variables and Set Default Params
+        """Resolve Scope Variables and Set Default Params.
+
         Args:
             scope: Call-time scope (takes precedence).
 
@@ -104,7 +125,7 @@ class {{ CLASS_NAME_PREFIX | title }}s{{ (CLASS_VERSION|upper) if CLASS_VERSION 
         self.default_params = self._resolved_scope
 
     def _wrapped_body(self, body: {{ (CLASS_NAME_PREFIX | title) ~ (CLASS_VERSION|upper if CLASS_VERSION else '') }}CreateRequest, is_yaml: bool | None = False) -> dict:
-        """Resolve and wrap the body payload to additionally inject scope details into the payload"""
+        """Resolve and wrap the body payload to additionally inject scope details into the payload."""
 
         body = body.model_dump(exclude_none=True)
 
@@ -126,7 +147,7 @@ class {{ CLASS_NAME_PREFIX | title }}s{{ (CLASS_VERSION|upper) if CLASS_VERSION 
         return response
 
     def _unwrapped_response(self, unwrapped_response: dict) -> {{ (CLASS_NAME_PREFIX | title) ~ (CLASS_VERSION|upper if CLASS_VERSION else '') }}Response:
-        """Resolve and wrap the body payload to additionally inject scope details into the payload"""
+        """Resolve and wrap the body payload to additionally inject scope details into the payload."""
         # 2026-04-20
         # NOTE: This is a workaround because the payload doesn't return a completely standardized
         # response. Therefore, we need to construct one.

@@ -9,6 +9,7 @@ from .api_tokens import ApiTokensApi
 from .connectors import ConnectorsApi
 from .environments_v2 import EnvironmentsV2Api
 from .infrastructures import InfrastructuresApi
+from .licensed_modules import LicensedModulesApi
 from .organizations import OrganizationsApi
 from .projects import ProjectsApi
 from .secrets import SecretsApi
@@ -32,4 +33,5 @@ __all__ = [
     "VariablesApi",
     "ServiceOverridesApi",
     "ServiceAccountsApi",
+    "LicensedModulesApi",
 ]

@@ -48,6 +48,7 @@ __all__ = [
     "ServiceAccountsApi",
     "ApiKeysApi",
     "ApiTokensApi",
+    "LicensedModulesApi",
     # Infrastructure as Code
     "WorkspacesApi",
     "WorkspaceApprovalsApi",
